@@ -16,6 +16,8 @@ import {
 } from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export default function CadastroPage() {
   const [nome, setNome] = useState("");
   const [cargo, setCargo] = useState<Cargo>("supervisor");
@@ -51,16 +53,12 @@ export default function CadastroPage() {
     return;
   }
 
-  console.log("[1] antes de createUser");
   let credencialCriada = null;
   try {
     credencialCriada = await createUserWithEmailAndPassword(auth, emailLimpo, senha);
-    console.log("[2] Auth criado:", credencialCriada.user.uid);
 
     if (nomeLimpo) {
-      console.log("[3] antes de updateProfile");
       await updateProfile(credencialCriada.user, { displayName: nomeLimpo });
-      console.log("[4] updateProfile ok");
     }
 
     const perfil: UserProfile = {
@@ -70,7 +68,7 @@ export default function CadastroPage() {
       setor: "",
       linha: "",
       equipe: "",
-      ativo: true,
+      ativo: false, // nasce aguardando aprovação do administrador
     };
     
     await setDoc(doc(db, "users", credencialCriada.user.uid), {
@@ -78,10 +76,8 @@ export default function CadastroPage() {
       criadoEm: serverTimestamp(),
       atualizadoEm: serverTimestamp(),
     });
-    console.log("[6] setDoc ok");
 
-    console.log("[7] redirecionando");
-    window.location.href = "/dashboard";
+    window.location.href = `${basePath}/dashboard`;
   } catch (err: any) {
     console.error("[ERRO]", err.code, err.message, err);
     if (credencialCriada?.user) {
@@ -106,7 +102,7 @@ export default function CadastroPage() {
           Criar conta no VIGA
         </h1>
         <p className="mt-1 text-sm text-zinc-400">
-          Cadastre seu acesso operacional.
+          Cadastre seu acesso operacional. Sua conta passa por aprovação do administrador antes de liberar o painel.
         </p>
 
         <form onSubmit={handleCadastro} className="mt-6 flex flex-col gap-4">

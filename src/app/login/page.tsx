@@ -5,6 +5,8 @@ import Link from "next/link";
 import { auth } from "@/lib/firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -35,7 +37,7 @@ export default function LoginPage() {
 
     try {
       await signInWithEmailAndPassword(auth, emailLimpo, senha);
-      window.location.href = "/dashboard";
+      window.location.href = `${basePath}/dashboard`;
     } catch (err: any) {
       setErro(traduzErroFirebase(err.code));
       setCarregando(false);
