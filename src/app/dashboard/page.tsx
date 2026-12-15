@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { auth, db, type UserProfile } from "@/lib/firebase";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
+import { AguardandoAprovacao } from "@/components/AguardandoAprovacao";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -109,28 +110,14 @@ export default function DashboardPage() {
   }
 
 
-  // Conta sem perfil ou aguardando aprovação não acessa o painel.
+  // Conta sem perfil ou aguardando confirmação não acessa o painel:
+  // mostra a telinha simpática de "conta criada, aguarde a confirmação".
   if (!perfil || !perfil.ativo) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-zinc-950 px-6 text-white">
-        <div className="w-full max-w-sm rounded-xl border border-zinc-800 bg-zinc-900 p-8 text-center shadow-xl">
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-500">
-            VIGA Operacional
-          </span>
-          <h1 className="mt-3 text-xl font-bold">Acesso aguardando aprovação</h1>
-          <p className="mt-2 text-sm text-zinc-400">
-            Sua conta foi criada, mas ainda não foi liberada pelo
-            administrador. Assim que for aprovada, você acessa o painel
-            normalmente.
-          </p>
-          <button
-            onClick={handleLogout}
-            className="mt-6 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm font-medium text-zinc-200 transition hover:bg-zinc-700 hover:text-white"
-          >
-            Sair
-          </button>
-        </div>
-      </main>
+      <AguardandoAprovacao
+        nome={perfil?.nome || usuario?.displayName}
+        onSair={handleLogout}
+      />
     );
   }
 
