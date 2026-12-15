@@ -8,10 +8,10 @@ import styles from "./AguardandoAprovacao.module.css";
  */
 export function AguardandoAprovacao({
   nome,
-  onSair,
+  onVoltarInicio,
 }: {
   nome?: string | null;
-  onSair: () => void;
+  onVoltarInicio: () => void;
 }) {
   const primeiroNome = nome?.trim().split(" ")[0];
 
@@ -93,20 +93,12 @@ export function AguardandoAprovacao({
           e-mail e senha. Sem pressa: seu cadastro já está guardadinho aqui. 💚
         </p>
 
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <button
-            onClick={() => window.location.reload()}
-            className="flex-1 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-400 active:scale-[0.98]"
-          >
-            Já fui confirmado? Verificar
-          </button>
-          <button
-            onClick={onSair}
-            className="flex-1 rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm font-medium text-zinc-200 transition hover:bg-zinc-700 hover:text-white active:scale-[0.98]"
-          >
-            Sair por enquanto
-          </button>
-        </div>
+        <button
+          onClick={onVoltarInicio}
+          className="mt-8 w-full rounded-xl bg-emerald-500 px-4 py-3.5 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-400 active:scale-[0.98]"
+        >
+          ← Voltar à tela inicial
+        </button>
       </div>
     </main>
   );

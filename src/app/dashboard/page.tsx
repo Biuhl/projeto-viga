@@ -101,6 +101,13 @@ export default function DashboardPage() {
     window.location.href = `${basePath}/login`;
   }
 
+  // Da tela de "aguardando confirmação": sai da conta e volta
+  // para a tela inicial (a landing, com o botão LOGIN).
+  async function handleVoltarInicio() {
+    await signOut(auth);
+    window.location.href = `${basePath}/`;
+  }
+
   if (carregando) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-zinc-950 text-zinc-400 text-sm">
@@ -116,7 +123,7 @@ export default function DashboardPage() {
     return (
       <AguardandoAprovacao
         nome={perfil?.nome || usuario?.displayName}
-        onSair={handleLogout}
+        onVoltarInicio={handleVoltarInicio}
       />
     );
   }
