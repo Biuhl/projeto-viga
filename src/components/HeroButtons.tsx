@@ -8,11 +8,6 @@ export function LoginButton() {
       <span className={styles.lock} aria-hidden="true">
         <span className={styles.shackle}></span>
         <span className={styles.body}></span>
-        <span className={styles.check}>
-          <svg viewBox="0 0 14 12">
-            <path d="M1 6 L5 10 L13 1" />
-          </svg>
-        </span>
       </span>
       LOGIN
       <span className={styles.arrow} aria-hidden="true">

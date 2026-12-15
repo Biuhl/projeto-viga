@@ -52,12 +52,13 @@
   transform: scale(0.97);
 }
 
-/* Cadeado: mantém a animação original (haste abre, check aparece) */
+/* Cadeado: no hover ele destrava — a haste sobe e o miolo acende */
 .lock {
   position: relative;
   width: 20px;
   height: 24px;
   flex-shrink: 0;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .shackle {
@@ -69,7 +70,6 @@
   border: 3px solid currentColor;
   border-bottom: none;
   border-radius: 8px 8px 0 0;
-  transform-origin: 100% 100%;
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -81,9 +81,10 @@
   height: 15px;
   border-radius: 3px;
   background: currentColor;
-  transition: background 0.35s ease;
+  transition: box-shadow 0.35s ease;
 }
 
+/* Buraco da fechadura */
 .body::before {
   content: "";
   position: absolute;
@@ -93,7 +94,7 @@
   height: 4px;
   border-radius: 50%;
   background: #0a0f16;
-  transition: opacity 0.25s ease;
+  transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
 
 .body::after {
@@ -104,54 +105,31 @@
   width: 2px;
   height: 4px;
   background: #0a0f16;
-  transition: opacity 0.25s ease;
+  transition: background 0.3s ease;
 }
 
-.check {
-  position: absolute;
-  top: 8px;
-  left: 3px;
-  width: 14px;
-  height: 12px;
-  opacity: 0;
-  transform: scale(0.4);
-  transition: opacity 0.25s ease 0.15s, transform 0.25s ease 0.15s;
+.login-button:hover .lock,
+.login-button:focus-visible .lock {
+  transform: translateY(-1px) scale(1.08);
 }
 
-.check svg {
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 20;
-  stroke-dashoffset: 20;
-  transition: stroke-dashoffset 0.3s ease 0.25s;
-}
-
+/* Haste sobe destravando, sem girar pro lado */
 .login-button:hover .shackle,
 .login-button:focus-visible .shackle {
-  transform: rotate(50deg);
+  transform: translateY(-5px);
 }
 
+/* Miolo acende em esmeralda, como luz saindo da fechadura */
 .login-button:hover .body::before,
+.login-button:focus-visible .body::before {
+  background: var(--accent);
+  box-shadow: 0 0 8px 2px rgba(52, 211, 153, 0.8);
+  transform: scale(1.25);
+}
+
 .login-button:hover .body::after,
-.login-button:focus-visible .body::before,
 .login-button:focus-visible .body::after {
-  opacity: 0;
-}
-
-.login-button:hover .check,
-.login-button:focus-visible .check {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.login-button:hover .check svg,
-.login-button:focus-visible .check svg {
-  stroke-dashoffset: 0;
+  background: var(--accent);
 }
 
 /* Seta que desliza no hover */

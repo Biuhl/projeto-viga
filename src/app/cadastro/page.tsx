@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, FormEvent } from "react";
-import Link from "next/link";
+import { BackButton } from "@/components/BackButton";
 import {
   auth,
   db,
@@ -89,16 +89,12 @@ export default function CadastroPage() {
 }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-zinc-950 px-6">
-      <div className="w-full max-w-sm rounded-xl border border-zinc-800 bg-zinc-900 p-8 shadow-xl">
-        <Link
-          href="/login"
-          className="inline-block rounded-full border border-zinc-700 bg-zinc-800 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-300 transition hover:bg-zinc-700 hover:text-white"
-        >
-          ← Voltar
-        </Link>
+    <main className="relative flex min-h-screen items-center justify-center bg-zinc-950 px-6">
+      <BackButton href="/login" ariaLabel="Voltar para o login" />
 
-        <h1 className="mt-4 text-2xl font-bold text-white">
+      <div className="w-full max-w-sm rounded-xl border border-zinc-800 bg-zinc-900 p-8 shadow-xl">
+
+        <h1 className="text-2xl font-bold text-white">
           Criar conta no VIGA
         </h1>
         <p className="mt-1 text-sm text-zinc-400">
