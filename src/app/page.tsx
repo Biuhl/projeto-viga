@@ -1,7 +1,7 @@
 import ContactForm from "@/components/ContactForm";
 import SpaceBackground from "@/components/spaceBackground";
 import { Poppins } from "next/font/google";
-import { RequestAccessButton, ConhecerProjetoButton } from '@/components/HeroButtons';
+import { LoginButton } from '@/components/HeroButtons';
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -35,9 +35,8 @@ export default function Home() {
                 </span>
               </p>
 
-            <div className="flex flex-col sm:flex-row items-center gap-5 pt-3">
-              <RequestAccessButton />
-              <ConhecerProjetoButton />
+            <div className="flex items-center justify-center pt-3">
+              <LoginButton />
             </div>
           </div>
         </header>
