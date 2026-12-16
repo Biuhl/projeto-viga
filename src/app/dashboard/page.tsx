@@ -145,7 +145,7 @@ export default function DashboardPage() {
   const inicial = (perfil.nome || "?").trim().charAt(0).toUpperCase();
 
   return (
-    <main className="flex min-h-screen bg-zinc-950 text-white">
+    <main className="flex min-h-screen overflow-x-clip bg-zinc-950 text-white">
       {/* BARRA LATERAL */}
       <aside className={`sticky top-0 h-dvh w-16 shrink-0 flex-col items-center overflow-y-auto border-r border-zinc-800 bg-zinc-900 py-4 md:w-56 md:items-stretch md:px-3 ${tela === "painel" ? "hidden" : "flex"}`}>
         <button
@@ -169,12 +169,12 @@ export default function DashboardPage() {
           </span>
         </button>
 
-        <nav className="flex flex-1 flex-col gap-1">
+        <nav className="flex w-full flex-1 flex-col gap-1 px-1 md:px-0">
           {itensMenu.map((item) => (
             <button
               key={item.id}
               onClick={() => setTela(item.id)}
-              className={`flex flex-col items-center gap-1 rounded-lg px-2 py-2.5 text-[10px] font-medium transition md:flex-row md:gap-3 md:text-sm ${
+              className={`flex w-full flex-col items-center gap-1 overflow-hidden rounded-lg px-1 py-2.5 text-[10px] font-medium transition md:flex-row md:gap-3 md:px-2 md:text-sm ${
                 tela === item.id
                   ? "bg-emerald-600/15 text-emerald-300"
                   : "text-zinc-400 hover:bg-zinc-800 hover:text-white"

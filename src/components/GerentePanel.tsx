@@ -284,10 +284,10 @@ export function GerentePanel({
                     </div>
                   </div>
                   <div
-                    className="mt-4 flex items-center justify-between"
+                    className="mt-4 flex flex-wrap items-center justify-between gap-2"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <span className="flex gap-1.5">
+                    <span className="flex flex-wrap gap-1.5">
                       {CORES.map((c) => (
                         <button
                           key={c.id}
@@ -437,7 +437,7 @@ export function GerentePanel({
             </div>
             <div>
               <span className={labelCls}>Cor do card</span>
-              <div className="mt-2 flex gap-2">
+              <div className="mt-2 flex flex-wrap gap-2">
                 {CORES.map((c) => (
                   <button
                     key={c.id}
