@@ -4,9 +4,11 @@ import { useEffect, useState, FormEvent } from "react";
 import {
   addDoc,
   collection,
+  doc,
   onSnapshot,
   query,
   serverTimestamp,
+  updateDoc,
   where,
 } from "firebase/firestore";
 import { db, type UserProfile } from "@/lib/firebase";
@@ -124,6 +126,68 @@ export function GerentePanel({
     }
   }
 
+  async function editarNome(colecao: string, id: string, nomeAtual: string) {
+    const novo = window.prompt("Novo nome:", nomeAtual)?.trim();
+    if (!novo || novo === nomeAtual) return;
+    setErro("");
+    try {
+      await updateDoc(doc(db, colecao, id), {
+        nome: novo,
+        atualizadoEm: serverTimestamp(),
+      });
+      setOk(`Renomeado para "${novo}".`);
+    } catch {
+      setErro("Não consegui editar. Confira as regras publicadas.");
+    }
+  }
+
+  async function alternarAtivo(
+    colecao: string,
+    id: string,
+    nome: string,
+    ativo: boolean
+  ) {
+    const acao = ativo ? "desativar" : "reativar";
+    if (!window.confirm(`Quer ${acao} "${nome}"? O histórico é mantido.`))
+      return;
+    setErro("");
+    try {
+      await updateDoc(doc(db, colecao, id), {
+        ativo: !ativo,
+        atualizadoEm: serverTimestamp(),
+      });
+      setOk(`"${nome}" ${ativo ? "desativado" : "reativado"}.`);
+    } catch {
+      setErro("Não consegui alterar. Confira as regras publicadas.");
+    }
+  }
+
+  const botoesItem = (
+    colecao: string,
+    item: { id: string; nome: string; ativo: boolean }
+  ) => (
+    <span className="ml-2 inline-flex gap-2 text-xs">
+      <button
+        type="button"
+        onClick={() => editarNome(colecao, item.id, item.nome)}
+        className="text-zinc-400 underline-offset-2 transition hover:text-white hover:underline"
+      >
+        editar
+      </button>
+      <button
+        type="button"
+        onClick={() => alternarAtivo(colecao, item.id, item.nome, item.ativo)}
+        className={
+          item.ativo
+            ? "text-red-400/80 underline-offset-2 transition hover:text-red-300 hover:underline"
+            : "text-emerald-400 underline-offset-2 transition hover:underline"
+        }
+      >
+        {item.ativo ? "desativar" : "reativar"}
+      </button>
+    </span>
+  );
+
   const supervisores = usuarios.filter((u) => u.cargo === "supervisor");
   const lideres = usuarios.filter((u) => u.cargo === "lider");
   const nomeSetorDe = (id: string) =>
@@ -170,7 +234,11 @@ export function GerentePanel({
           </button>
           <ul className="space-y-1 pt-1 text-sm text-zinc-400">
             {setores.map((s) => (
-              <li key={s.id}>• {s.nome}</li>
+              <li key={s.id} className={s.ativo ? "" : "opacity-40"}>
+                • {s.nome}
+                {!s.ativo && " (inativo)"}
+                {botoesItem("setores", s)}
+              </li>
             ))}
             {setores.length === 0 && <li className="text-zinc-600">Nenhum setor ainda.</li>}
           </ul>
@@ -199,7 +267,7 @@ export function GerentePanel({
               className={`${inputCls} mt-1.5`}
             >
               <option value="">Escolha o setor…</option>
-              {setores.map((s) => (
+              {setores.filter((s) => s.ativo).map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.nome}
                 </option>
@@ -221,8 +289,10 @@ export function GerentePanel({
           </button>
           <ul className="space-y-1 pt-1 text-sm text-zinc-400">
             {linhas.map((l) => (
-              <li key={l.id}>
+              <li key={l.id} className={l.ativo ? "" : "opacity-40"}>
                 • {l.nome} <span className="text-zinc-600">({nomeSetorDe(l.setorId)})</span>
+                {!l.ativo && " (inativa)"}
+                {botoesItem("linhas", l)}
               </li>
             ))}
             {linhas.length === 0 && <li className="text-zinc-600">Nenhuma linha ainda.</li>}
@@ -275,7 +345,7 @@ export function GerentePanel({
               className={`${inputCls} mt-1.5`}
             >
               <option value="">Escolha o setor…</option>
-              {setores.map((s) => (
+              {setores.filter((s) => s.ativo).map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.nome}
                 </option>
@@ -292,7 +362,7 @@ export function GerentePanel({
             >
               <option value="">Escolha a linha…</option>
               {linhas
-                .filter((l) => !setorEquipe || l.setorId === setorEquipe)
+                .filter((l) => l.ativo && (!setorEquipe || l.setorId === setorEquipe))
                 .map((l) => (
                   <option key={l.id} value={l.id}>
                     {l.nome}
@@ -355,9 +425,11 @@ export function GerentePanel({
             {equipes.map((eq) => (
               <li
                 key={eq.id}
-                className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-4 py-3"
+                className={`rounded-lg border border-zinc-800 bg-zinc-950/60 px-4 py-3 ${eq.ativo ? "" : "opacity-40"}`}
               >
-                <strong className="text-white">{eq.nome}</strong>{" "}
+                <strong className="text-white">{eq.nome}</strong>
+                {!eq.ativo && " (inativa)"}
+                {botoesItem("equipes", eq)}{" "}
                 <span className="text-zinc-500">
                   · {nomeSetorDe(eq.setorId)} / {nomeLinhaDe(eq.linhaId)} ·
                   supervisor: {nomeUsuarioDe(eq.supervisorId)} · líderes:{" "}
