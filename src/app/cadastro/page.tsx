@@ -89,7 +89,7 @@ export default function CadastroPage() {
 }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center bg-zinc-950 px-6">
+    <main className="relative flex min-h-screen items-center justify-center bg-zinc-950 px-6 py-16">
       <BackButton href="/login" ariaLabel="Voltar para o login" />
 
       <div className="w-full max-w-sm rounded-xl border border-zinc-800 bg-zinc-900 p-8 shadow-xl">
@@ -103,7 +103,7 @@ export default function CadastroPage() {
 
         <form onSubmit={handleCadastro} className="mt-6 flex flex-col gap-4">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+            <label className="text-[13px] font-semibold uppercase tracking-wider text-zinc-300">
               Nome completo
             </label>
             <input
@@ -112,12 +112,12 @@ export default function CadastroPage() {
               value={nome}
               onChange={(e) => setNome(e.target.value)}
               required
-              className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+              className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-3 text-base text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+            <label className="text-[13px] font-semibold uppercase tracking-wider text-zinc-300">
               Cargo
             </label>
             <select
@@ -126,7 +126,7 @@ export default function CadastroPage() {
                 const valor = e.target.value;
                 if (isCargoValido(valor)) setCargo(valor);
               }}
-              className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+              className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-3 text-base text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
             >
               <option value="lider">Líder</option>
               <option value="supervisor">Supervisor</option>
@@ -135,7 +135,7 @@ export default function CadastroPage() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+            <label className="text-[13px] font-semibold uppercase tracking-wider text-zinc-300">
               E-mail
             </label>
             <input
@@ -144,12 +144,12 @@ export default function CadastroPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+              className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-3 text-base text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+            <label className="text-[13px] font-semibold uppercase tracking-wider text-zinc-300">
               Senha
             </label>
             <input
@@ -159,7 +159,7 @@ export default function CadastroPage() {
               onChange={(e) => setSenha(e.target.value)}
               required
               minLength={6}
-              className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+              className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-3 text-base text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
             />
           </div>
 

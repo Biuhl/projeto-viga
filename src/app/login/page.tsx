@@ -46,13 +46,13 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center bg-zinc-950 px-6">
+    <main className="relative flex min-h-screen items-center justify-center bg-zinc-950 px-6 py-16">
   <BackButton href="/" ariaLabel="Voltar para a home" />
 
   <div className="w-full max-w-sm rounded-xl border border-zinc-800 bg-zinc-900 p-8 shadow-xl">
     <form onSubmit={handleLogin} className="mt-6 flex flex-col gap-4">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+            <label className="text-[13px] font-semibold uppercase tracking-wider text-zinc-300">
               E-mail
             </label>
             <input
@@ -61,12 +61,12 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+              className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-3 text-base text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+            <label className="text-[13px] font-semibold uppercase tracking-wider text-zinc-300">
               Senha
             </label>
             <input
@@ -75,7 +75,7 @@ export default function LoginPage() {
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
               required
-              className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+              className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-3 text-base text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
             />
           </div>
 

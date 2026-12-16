@@ -20,7 +20,7 @@ export default function Home() {
         {/* ===== HEADER / HERO ===== */}
         <header
           id="hero"
-          className="h-screen flex flex-col justify-center items-center px-6 text-white font-sans"
+          className="min-h-[100svh] flex flex-col py-16 justify-center items-center px-6 text-white font-sans"
         >
           <div className="max-w-3xl mx-auto flex flex-col items-center gap-10 text-center">
             {/* Wordmark no estilo original */}
@@ -68,6 +68,10 @@ export default function Home() {
           <h1 className="text-2xl sm:text-4xl lg:text-6xl font-bold text-white uppercase tracking-tight leading-[1.1] select-none cursor-default hover:translate-x-2 transition-transform duration-300">
             Estatísticas operacionais
           </h1>
+          <p className="max-w-xl text-sm sm:text-base text-slate-400 leading-relaxed">
+            Status de máquina e setor, tempo de parada e produção do turno —
+            tudo metrificado, sem depender de planilha nem de memória.
+          </p>
         </div>
 
         <div className="space-y-1">
@@ -75,6 +79,10 @@ export default function Home() {
           <h1 className="text-2xl sm:text-4xl lg:text-6xl font-bold text-white uppercase tracking-tight leading-[1.1] select-none cursor-default hover:translate-x-2 transition-transform duration-300">
             Passagem de Turnos
           </h1>
+          <p className="max-w-xl text-sm sm:text-base text-slate-400 leading-relaxed">
+            O operador aponta a parada no tablet da linha e o próximo turno
+            recebe um relatório curto do que aconteceu — sem informação perdida.
+          </p>
         </div>
 
         <div className="space-y-1">
@@ -82,14 +90,17 @@ export default function Home() {
           <h1 className="text-2xl sm:text-4xl lg:text-6xl font-bold text-white uppercase tracking-tight leading-[1.1] select-none cursor-default hover:translate-x-2 transition-transform duration-300">
             Tomada de decisão assertiva
           </h1>
+          <p className="max-w-xl text-sm sm:text-base text-slate-400 leading-relaxed">
+            Líder, supervisor e gerente olhando o mesmo painel, cada um com
+            suas ferramentas — decisão com dado, não com achismo.
+          </p>
         </div>
 
       </div>
 
       {/* Lado Direito: Imagem corporativa proporcional */}
       <div className="lg:col-span-5 flex justify-center items-center">
-        <a
-          href="#"
+        <div
           aria-label="Ambiente Corporativo VIGA"
           className="group flex w-full max-w-[420px] aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-neutral-900/40 backdrop-blur-2xl transition-all duration-300 hover:border-white/40 shadow-2xl"
         >
@@ -98,7 +109,7 @@ export default function Home() {
             alt="Ambiente Corporativo VIGA"
             className="w-full h-full object-cover opacity-90 transition-opacity duration-300 group-hover:opacity-100"
           />
-        </a>
+        </div>
       </div>
 
     </div>
@@ -128,12 +139,12 @@ export default function Home() {
       <h2
         className={`max-w-xl text-3xl sm:text-4xl lg:text-5xl leading-[1.15] text-white ${poppins.className}`}
       >
-        Menos informações perdidas. Decisões acertivas. Operação sob controle.
+        Menos informações perdidas. Decisões assertivas. Operação sob controle.
       </h2>
 
       <p className="max-w-md mt-6 text-slate-400 text-base sm:text-lg leading-relaxed">
         A VIGA organiza a rotina de quem toca a produção e de quem responde por
-        ela — feito para lideres, supervisores e gerentes operacionais
+        ela — feita para líderes, supervisores e gerentes operacionais
         que decidiram parar de gerenciar tudo pelo WhatsApp.
       </p>
     </div>
