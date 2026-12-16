@@ -15,7 +15,8 @@ export interface Empresa {
 
 export interface Setor {
   empresaId: string;
-  nome: string; // ex.: "Sólidos"
+  nome: string; // ex.: "Freios"
+  cor?: string; // cor do card do setor, escolhida pelo gerente
   ativo: boolean;
 }
 

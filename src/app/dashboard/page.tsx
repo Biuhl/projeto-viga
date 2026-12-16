@@ -147,7 +147,7 @@ export default function DashboardPage() {
   return (
     <main className="flex min-h-screen bg-zinc-950 text-white">
       {/* BARRA LATERAL */}
-      <aside className="sticky top-0 flex h-screen w-16 shrink-0 flex-col items-center border-r border-zinc-800 bg-zinc-900 py-4 md:w-56 md:items-stretch md:px-3">
+      <aside className={`sticky top-0 h-dvh w-16 shrink-0 flex-col items-center overflow-y-auto border-r border-zinc-800 bg-zinc-900 py-4 md:w-56 md:items-stretch md:px-3 ${tela === "painel" ? "hidden" : "flex"}`}>
         <button
           onClick={() => setTela("perfil")}
           className="mb-6 flex flex-col items-center gap-2 md:flex-row md:px-2"
@@ -194,6 +194,15 @@ export default function DashboardPage() {
         </button>
       </aside>
 
+      {tela === "painel" && (
+        <button
+          onClick={() => setTela("estrutura")}
+          aria-label="Abrir menu"
+          className="fixed bottom-5 left-5 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-xl font-bold text-white shadow-lg transition hover:bg-emerald-500"
+        >
+          ☰
+        </button>
+      )}
       <div className="min-w-0 flex-1">
       <div className="mx-auto max-w-7xl p-4 md:p-8">
 
