@@ -188,6 +188,28 @@ export function GerentePanel({
     </span>
   );
 
+  const tile = (
+    colecao: string,
+    item: { id: string; nome: string; ativo: boolean },
+    detalhe: string,
+    cor: string
+  ) => (
+    <div
+      key={item.id}
+      className={`rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 ${item.ativo ? "" : "opacity-40"}`}
+    >
+      <div className={`mb-3 flex h-10 w-10 items-center justify-center rounded-lg text-lg font-bold text-white ${cor}`}>
+        {item.nome.trim().charAt(0).toUpperCase() || "?"}
+      </div>
+      <p className="text-sm font-semibold text-white">
+        {item.nome}
+        {!item.ativo && " (inativo)"}
+      </p>
+      <p className="mt-0.5 text-xs text-zinc-500">{detalhe}</p>
+      <div className="mt-2">{botoesItem(colecao, item)}</div>
+    </div>
+  );
+
   const supervisores = usuarios.filter((u) => u.cargo === "supervisor");
   const lideres = usuarios.filter((u) => u.cargo === "lider");
   const nomeSetorDe = (id: string) =>
@@ -232,16 +254,12 @@ export function GerentePanel({
           <button type="submit" className={btnCls}>
             Criar setor
           </button>
-          <ul className="space-y-1 pt-1 text-sm text-zinc-400">
-            {setores.map((s) => (
-              <li key={s.id} className={s.ativo ? "" : "opacity-40"}>
-                • {s.nome}
-                {!s.ativo && " (inativo)"}
-                {botoesItem("setores", s)}
-              </li>
-            ))}
-            {setores.length === 0 && <li className="text-zinc-600">Nenhum setor ainda.</li>}
-          </ul>
+          <div className="grid grid-cols-2 gap-3 pt-1">
+            {setores.map((s) =>
+              tile("setores", s, `${linhas.filter((l) => l.setorId === s.id && l.ativo).length} linha(s)`, "bg-blue-600")
+            )}
+          </div>
+          {setores.length === 0 && <p className="text-sm text-zinc-600">Nenhum setor ainda.</p>}
         </form>
 
         {/* LINHA */}
@@ -287,16 +305,10 @@ export function GerentePanel({
           <button type="submit" className={btnCls} disabled={setores.length === 0}>
             Criar linha
           </button>
-          <ul className="space-y-1 pt-1 text-sm text-zinc-400">
-            {linhas.map((l) => (
-              <li key={l.id} className={l.ativo ? "" : "opacity-40"}>
-                • {l.nome} <span className="text-zinc-600">({nomeSetorDe(l.setorId)})</span>
-                {!l.ativo && " (inativa)"}
-                {botoesItem("linhas", l)}
-              </li>
-            ))}
-            {linhas.length === 0 && <li className="text-zinc-600">Nenhuma linha ainda.</li>}
-          </ul>
+          <div className="grid grid-cols-2 gap-3 pt-1">
+            {linhas.map((l) => tile("linhas", l, nomeSetorDe(l.setorId), "bg-violet-600"))}
+          </div>
+          {linhas.length === 0 && <p className="text-sm text-zinc-600">Nenhuma linha ainda.</p>}
         </form>
 
         {/* EQUIPE */}
@@ -421,25 +433,16 @@ export function GerentePanel({
       {equipes.length > 0 && (
         <div className="mt-8 border-t border-zinc-800 pt-5">
           <h3 className="text-sm font-semibold">Equipes criadas</h3>
-          <ul className="mt-3 space-y-2 text-sm text-zinc-300">
-            {equipes.map((eq) => (
-              <li
-                key={eq.id}
-                className={`rounded-lg border border-zinc-800 bg-zinc-950/60 px-4 py-3 ${eq.ativo ? "" : "opacity-40"}`}
-              >
-                <strong className="text-white">{eq.nome}</strong>
-                {!eq.ativo && " (inativa)"}
-                {botoesItem("equipes", eq)}{" "}
-                <span className="text-zinc-500">
-                  · {nomeSetorDe(eq.setorId)} / {nomeLinhaDe(eq.linhaId)} ·
-                  supervisor: {nomeUsuarioDe(eq.supervisorId)} · líderes:{" "}
-                  {eq.liderIds.length
-                    ? eq.liderIds.map((id) => nomeUsuarioDe(id)).join(", ")
-                    : "—"}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {equipes.map((eq) =>
+              tile(
+                "equipes",
+                eq,
+                `${nomeSetorDe(eq.setorId)} / ${nomeLinhaDe(eq.linhaId)} · supervisor: ${nomeUsuarioDe(eq.supervisorId)} · líderes: ${eq.liderIds.length ? eq.liderIds.map((id) => nomeUsuarioDe(id)).join(", ") : "—"}`,
+                "bg-emerald-600"
+              )
+            )}
+          </div>
         </div>
       )}
     </section>

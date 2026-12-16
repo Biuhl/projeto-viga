@@ -49,8 +49,13 @@ service cloud.firestore {
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.cargo in ['lider', 'supervisor', 'gerente'];
 
-      // Aprovação, cargo e empresa só pelo TI no console.
-      allow update, delete: if false;
+      // A pessoa edita só a própria foto e bio; aprovação, cargo
+      // e empresa continuam só pelo TI no console.
+      allow update: if logado()
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['foto', 'bio', 'atualizadoEm']);
+      allow delete: if false;
     }
 
     // Empresa: nome das empresas ativas é público para o dropdown

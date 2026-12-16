@@ -34,6 +34,8 @@ export interface UserProfile {
    *  copia para empresaId ao aprovar. Não libera acesso sozinha. */
   empresaSolicitadaId?: string;
   empresaSolicitadaNome?: string;
+  foto?: string;
+  bio?: string;
   /** Legado: quem diz onde a pessoa está agora é a equipe. */
   setor: string;
   linha: string;

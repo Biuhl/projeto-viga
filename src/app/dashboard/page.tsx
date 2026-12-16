@@ -6,6 +6,7 @@ import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { AguardandoAprovacao } from "@/components/AguardandoAprovacao";
 import { GerentePanel } from "@/components/GerentePanel";
+import { PerfilPanel } from "@/components/PerfilPanel";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -68,6 +69,7 @@ export default function DashboardPage() {
   const [usuario, setUsuario] = useState<User | null>(null);
   const [perfil, setPerfil] = useState<UserProfile | null>(null);
   const [carregando, setCarregando] = useState(true);
+  const [tela, setTela] = useState<"painel" | "estrutura" | "perfil">("painel");
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
@@ -133,9 +135,67 @@ export default function DashboardPage() {
     ...producaoSemanal.map((item) => item.producao)
   );
 
+  const itensMenu = [
+    { id: "painel" as const, rotulo: "Painel", icone: "▦" },
+    ...(perfil.cargo === "gerente"
+      ? [{ id: "estrutura" as const, rotulo: "Estrutura", icone: "▤" }]
+      : []),
+    { id: "perfil" as const, rotulo: "Perfil", icone: "◉" },
+  ];
+  const inicial = (perfil.nome || "?").trim().charAt(0).toUpperCase();
+
   return (
-    <main className="min-h-screen bg-zinc-950 text-white">
-      <div className="mx-auto max-w-7xl p-6 md:p-8">
+    <main className="flex min-h-screen bg-zinc-950 text-white">
+      {/* BARRA LATERAL */}
+      <aside className="sticky top-0 flex h-screen w-16 shrink-0 flex-col items-center border-r border-zinc-800 bg-zinc-900 py-4 md:w-56 md:items-stretch md:px-3">
+        <button
+          onClick={() => setTela("perfil")}
+          className="mb-6 flex flex-col items-center gap-2 md:flex-row md:px-2"
+          aria-label="Abrir perfil"
+        >
+          {perfil.foto ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={perfil.foto} alt="" className="h-11 w-11 rounded-full object-cover" />
+          ) : (
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-600 text-lg font-bold">
+              {inicial}
+            </span>
+          )}
+          <span className="hidden text-left md:block">
+            <span className="block text-sm font-semibold leading-tight">{perfil.nome}</span>
+            <span className="block text-xs text-zinc-500">
+              {rotuloCargo[perfil.cargo] ?? perfil.cargo}
+            </span>
+          </span>
+        </button>
+
+        <nav className="flex flex-1 flex-col gap-1">
+          {itensMenu.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => setTela(item.id)}
+              className={`flex flex-col items-center gap-1 rounded-lg px-2 py-2.5 text-[10px] font-medium transition md:flex-row md:gap-3 md:text-sm ${
+                tela === item.id
+                  ? "bg-emerald-600/15 text-emerald-300"
+                  : "text-zinc-400 hover:bg-zinc-800 hover:text-white"
+              }`}
+            >
+              <span className="text-lg leading-none">{item.icone}</span>
+              {item.rotulo}
+            </button>
+          ))}
+        </nav>
+
+        <button
+          onClick={handleLogout}
+          className="rounded-lg px-2 py-2.5 text-[10px] font-medium text-zinc-400 transition hover:bg-zinc-800 hover:text-white md:text-left md:text-sm"
+        >
+          Sair
+        </button>
+      </aside>
+
+      <div className="min-w-0 flex-1">
+      <div className="mx-auto max-w-7xl p-4 md:p-8">
 
         {/* HEADER */}
         <header className="mb-8 flex flex-col gap-4 border-b border-zinc-800 pb-6 md:flex-row md:items-center md:justify-between">
@@ -178,18 +238,19 @@ export default function DashboardPage() {
             </p>
           </div>
 
-          <button
-            onClick={handleLogout}
-            className="rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-xs font-medium text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
-          >
-            Sair
-          </button>
         </header>
 
         {/* ESTRUTURA DA OPERAÇÃO (gerente) */}
-        {perfil.cargo === "gerente" && usuario && (
+        {tela === "estrutura" && perfil.cargo === "gerente" && usuario && (
           <GerentePanel perfil={perfil} uid={usuario.uid} />
         )}
+
+        {tela === "perfil" && usuario && (
+          <PerfilPanel perfil={perfil} uid={usuario.uid} aoSalvar={setPerfil} />
+        )}
+
+        {tela === "painel" && (
+          <>
 
         {/* AVISO DEMONSTRAÇÃO */}
         <div className="mb-6 flex items-center gap-3 rounded-lg border border-blue-900/50 bg-blue-950/20 px-4 py-3">
@@ -512,7 +573,10 @@ export default function DashboardPage() {
           </div>
 
         </section>
+          </>
+        )}
 
+      </div>
       </div>
     </main>
   );
