@@ -25,6 +25,12 @@ export interface UserProfile {
   nome: string;
   email: string;
   cargo: Cargo;
+  /**
+   * Empresa à qual a pessoa pertence. Preenchido pelo TI na validação
+   * da conta — nunca escolhido pela própria pessoa no cadastro.
+   */
+  empresaId?: string;
+  /** Legado: quem diz onde a pessoa está agora é a equipe. */
   setor: string;
   linha: string;
   equipe: string;

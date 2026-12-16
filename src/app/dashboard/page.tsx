@@ -5,6 +5,7 @@ import { auth, db, type UserProfile } from "@/lib/firebase";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { AguardandoAprovacao } from "@/components/AguardandoAprovacao";
+import { GerentePanel } from "@/components/GerentePanel";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -184,6 +185,11 @@ export default function DashboardPage() {
             Sair
           </button>
         </header>
+
+        {/* ESTRUTURA DA OPERAÇÃO (gerente) */}
+        {perfil.cargo === "gerente" && usuario && (
+          <GerentePanel perfil={perfil} uid={usuario.uid} />
+        )}
 
         {/* AVISO DEMONSTRAÇÃO */}
         <div className="mb-6 flex items-center gap-3 rounded-lg border border-blue-900/50 bg-blue-950/20 px-4 py-3">

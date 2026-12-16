@@ -1,0 +1,64 @@
+/**
+ * Modelagem do VIGA (decisões fechadas com o Gabriel em 2026-12-16):
+ * - Multi-empresa desde já: tudo carrega `empresaId`.
+ * - Gerente faz parte da equipe que cria.
+ * - Operador NÃO tem usuário: só aponta a parada no tablet,
+ *   sob responsabilidade do líder da equipe.
+ * - Setores e linhas são cadastros próprios (não texto livre),
+ *   criados pelo gerente; equipe aponta para setor + linha.
+ */
+
+export interface Empresa {
+  nome: string;
+  ativo: boolean;
+}
+
+export interface Setor {
+  empresaId: string;
+  nome: string; // ex.: "Sólidos"
+  ativo: boolean;
+}
+
+export interface Linha {
+  empresaId: string;
+  setorId: string;
+  nome: string; // ex.: "Linha 1"
+  produto?: string;
+  ativo: boolean;
+}
+
+export interface Equipe {
+  empresaId: string;
+  nome: string; // ex.: "Equipe A"
+  setorId: string;
+  linhaId: string;
+  /** Gerente que criou a equipe — e faz parte dela. */
+  gerenteId: string;
+  supervisorId: string | null;
+  liderIds: string[];
+  ativo: boolean;
+}
+
+export type StatusMaquina = "rodando" | "parada" | "manutencao" | "setup";
+
+export interface Maquina {
+  empresaId: string;
+  equipeId: string;
+  setorId: string;
+  linhaId: string;
+  nome: string;
+  /** Código que a fábrica usa para a máquina. */
+  codigo: string;
+  status: StatusMaquina;
+  /** Quando o status mudou — daqui sai o tempo de parada ao vivo. */
+  statusDesde: unknown; // Timestamp do Firestore
+  produtoAtual?: string;
+  ativo: boolean;
+}
+
+export const ROTULO_STATUS_MAQUINA: Record<StatusMaquina, string> = {
+  rodando: "Rodando",
+  parada: "Parada",
+  manutencao: "Manutenção",
+  setup: "Setup",
+};
