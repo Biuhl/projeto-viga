@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useEffect, useState, FormEvent } from "react";
 import { BackButton } from "@/components/BackButton";
 import {
   auth,
@@ -14,7 +14,15 @@ import {
   updateProfile,
   deleteUser,
 } from "firebase/auth";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import {
+  collection,
+  doc,
+  getDocs,
+  query,
+  setDoc,
+  serverTimestamp,
+  where,
+} from "firebase/firestore";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -25,6 +33,20 @@ export default function CadastroPage() {
   const [senha, setSenha] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
+  const [empresas, setEmpresas] = useState<{ id: string; nome: string }[]>([]);
+  const [empresaId, setEmpresaId] = useState("");
+
+  useEffect(() => {
+    getDocs(query(collection(db, "empresas"), where("ativo", "==", true)))
+      .then((snap) =>
+        setEmpresas(
+          snap.docs
+            .map((d) => ({ id: d.id, nome: String(d.data().nome ?? "") }))
+            .sort((a, b) => a.nome.localeCompare(b.nome))
+        )
+      )
+      .catch(() => setEmpresas([]));
+  }, []);
 
   function traduzErroFirebase(code: string) {
     switch (code) {
@@ -69,6 +91,9 @@ export default function CadastroPage() {
       linha: "",
       equipe: "",
       ativo: false, // nasce aguardando aprovação do administrador
+      empresaSolicitadaId: empresaId,
+      empresaSolicitadaNome:
+        empresas.find((e) => e.id === empresaId)?.nome ?? "",
     };
     
     await setDoc(doc(db, "users", credencialCriada.user.uid), {
@@ -132,6 +157,29 @@ export default function CadastroPage() {
               <option value="supervisor">Supervisor</option>
               <option value="gerente">Gerente operacional</option>
             </select>
+          </div>
+
+          <div>
+            <label className="text-[13px] font-semibold uppercase tracking-wider text-zinc-300">
+              Empresa
+            </label>
+            <select
+              value={empresaId}
+              onChange={(e) => setEmpresaId(e.target.value)}
+              required
+              className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-3 text-base text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            >
+              <option value="">Escolha sua empresa…</option>
+              {empresas.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.nome}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1.5 text-xs text-zinc-500">
+              O administrador confere seu vínculo com a empresa antes de
+              liberar o acesso.
+            </p>
           </div>
 
           <div>

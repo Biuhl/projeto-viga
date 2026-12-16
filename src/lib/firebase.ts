@@ -30,6 +30,10 @@ export interface UserProfile {
    * da conta — nunca escolhido pela própria pessoa no cadastro.
    */
   empresaId?: string;
+  /** Empresa que a pessoa declarou no cadastro; o TI confere e
+   *  copia para empresaId ao aprovar. Não libera acesso sozinha. */
+  empresaSolicitadaId?: string;
+  empresaSolicitadaNome?: string;
   /** Legado: quem diz onde a pessoa está agora é a equipe. */
   setor: string;
   linha: string;

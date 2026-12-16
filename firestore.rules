@@ -53,10 +53,13 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Empresa: quem é dela, lê. Criação/edição só pelo TI no console.
+    // Empresa: nome das empresas ativas é público para o dropdown
+    // do cadastro; a pessoa declara a empresa (empresaSolicitada)
+    // e o TI confere antes de vincular (empresaId) e ativar.
+    // Criação/edição de empresa só pelo TI no console.
     match /empresas/{empresaId} {
-      allow get: if ativoNaEmpresa(empresaId);
-      allow list, create, update, delete: if false;
+      allow read: if resource.data.ativo == true;
+      allow create, update, delete: if false;
     }
 
     // Setores e linhas: gerente cadastra, equipe da empresa lê.
