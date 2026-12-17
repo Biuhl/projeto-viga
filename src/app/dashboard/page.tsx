@@ -7,6 +7,7 @@ import { doc, getDoc } from "firebase/firestore";
 import { AguardandoAprovacao } from "@/components/AguardandoAprovacao";
 import { GerentePanel } from "@/components/GerentePanel";
 import { PerfilPanel } from "@/components/PerfilPanel";
+import { SetoresPainel } from "@/components/SetoresPainel";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -70,6 +71,7 @@ export default function DashboardPage() {
   const [perfil, setPerfil] = useState<UserProfile | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [tela, setTela] = useState<"painel" | "estrutura" | "perfil">("painel");
+  const [setorInicial, setSetorInicial] = useState<string | null>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
@@ -251,7 +253,7 @@ export default function DashboardPage() {
 
         {/* ESTRUTURA DA OPERAÇÃO (gerente) */}
         {tela === "estrutura" && perfil.cargo === "gerente" && usuario && (
-          <GerentePanel perfil={perfil} uid={usuario.uid} />
+          <GerentePanel perfil={perfil} uid={usuario.uid} setorInicial={setorInicial} />
         )}
 
         {tela === "perfil" && usuario && (
@@ -260,6 +262,13 @@ export default function DashboardPage() {
 
         {tela === "painel" && (
           <>
+        <SetoresPainel
+          perfil={perfil}
+          aoAbrirSetor={(id) => {
+            setSetorInicial(id);
+            setTela("estrutura");
+          }}
+        />
 
         {/* AVISO DEMONSTRAÇÃO */}
         <div className="mb-6 flex items-center gap-3 rounded-lg border border-blue-900/50 bg-blue-950/20 px-4 py-3">

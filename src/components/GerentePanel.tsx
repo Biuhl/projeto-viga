@@ -46,9 +46,11 @@ const cardCls = "rounded-xl border border-zinc-800 bg-zinc-900 p-5";
 export function GerentePanel({
   perfil,
   uid,
+  setorInicial,
 }: {
   perfil: UserProfile;
   uid: string;
+  setorInicial?: string | null;
 }) {
   const empresaId = perfil.empresaId;
   const [setores, setSetores] = useState<ComId<Setor>[]>([]);
@@ -57,7 +59,7 @@ export function GerentePanel({
   const [usuarios, setUsuarios] = useState<UsuarioComId[]>([]);
   const [erro, setErro] = useState("");
   const [ok, setOk] = useState("");
-  const [setorAberto, setSetorAberto] = useState<string | null>(null);
+  const [setorAberto, setSetorAberto] = useState<string | null>(setorInicial ?? null);
 
   const [nomeSetor, setNomeSetor] = useState("");
   const [corSetor, setCorSetor] = useState("azul");
