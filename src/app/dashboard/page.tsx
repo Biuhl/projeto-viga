@@ -149,6 +149,34 @@ export default function DashboardPage() {
 
   return (
     <main className="flex min-h-screen overflow-x-clip bg-zinc-950 text-white">
+      <style>{`
+        @keyframes viga-fumaca {
+          0%, 72%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); transform: translateX(0); }
+          76% { box-shadow: 0 0 18px 2px rgba(16,185,129,0.55); transform: translateX(0.5px); }
+          80% { transform: translateX(-0.5px); }
+          84% { box-shadow: 0 0 26px 6px rgba(16,185,129,0.35); transform: translateX(0.5px); }
+          88% { transform: translateX(0); }
+        }
+        @keyframes viga-brilho {
+          0%, 70%, 100% { transform: translateX(-130%) skewX(-18deg); opacity: 0; }
+          78% { opacity: 0.55; }
+          92% { transform: translateX(230%) skewX(-18deg); opacity: 0; }
+        }
+        .viga-painel-destaque {
+          background: linear-gradient(120deg, rgba(16,185,129,0.28), rgba(16,185,129,0.10));
+          border: 1px solid rgba(16,185,129,0.45);
+          animation: viga-fumaca 5s ease-in-out infinite;
+        }
+        .viga-painel-destaque::after {
+          content: "";
+          position: absolute;
+          top: 0; bottom: 0;
+          width: 45%;
+          background: linear-gradient(90deg, transparent, rgba(167,243,208,0.5), transparent);
+          animation: viga-brilho 5s ease-in-out infinite;
+          pointer-events: none;
+        }
+      `}</style>
       {/* BARRA LATERAL */}
       <aside className={`sticky top-0 h-dvh w-16 shrink-0 flex-col items-center overflow-y-auto border-r border-zinc-800 bg-zinc-900 py-4 md:w-56 md:items-stretch md:px-3 ${tela === "painel" ? "hidden md:flex" : "flex"}`}>
         <button
@@ -177,10 +205,12 @@ export default function DashboardPage() {
             <button
               key={item.id}
               onClick={() => setTela(item.id)}
-              className={`flex w-full flex-col items-center gap-1 overflow-hidden rounded-lg px-1 py-2.5 text-[10px] font-medium transition md:flex-row md:gap-3 md:px-2 md:text-sm ${
-                tela === item.id
-                  ? "bg-emerald-600/15 text-emerald-300"
-                  : "text-zinc-400 hover:bg-zinc-800 hover:text-white"
+              className={`relative flex w-full flex-col items-center gap-1 overflow-hidden rounded-lg px-1 py-2.5 text-[10px] font-medium transition md:flex-row md:gap-3 md:px-2 md:text-sm ${
+                item.id === "painel"
+                  ? "viga-painel-destaque font-bold text-emerald-200"
+                  : tela === item.id
+                    ? "bg-emerald-600/15 text-emerald-300"
+                    : "text-zinc-400 hover:bg-zinc-800 hover:text-white"
               }`}
             >
               <span className="text-lg leading-none">{item.icone}</span>
@@ -201,7 +231,7 @@ export default function DashboardPage() {
         <button
           onClick={() => setTela("estrutura")}
           aria-label="Abrir menu"
-          className="fixed bottom-5 left-5 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-xl shadow-lg transition hover:bg-emerald-500 md:hidden"
+          className="fixed bottom-6 right-6 z-10 flex h-[72px] w-[72px] items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-700 text-4xl shadow-[0_10px_30px_rgba(16,185,129,0.45)] ring-2 ring-emerald-300/60 transition active:scale-95 md:hidden"
         >
           🚀
         </button>
