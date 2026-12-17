@@ -28,6 +28,11 @@ service cloud.firestore {
       return ativoNaEmpresa(empresaId) && meuPerfil().cargo == 'gerente';
     }
 
+    function gerenteOuSupervisor(empresaId) {
+      return ativoNaEmpresa(empresaId)
+        && meuPerfil().cargo in ['gerente', 'supervisor'];
+    }
+
     // Perfil do usuário
     match /users/{uid} {
       // Lê o próprio perfil; gerente/supervisor/líder ativos leem os
@@ -91,13 +96,16 @@ service cloud.firestore {
         && request.resource.data.empresaId == resource.data.empresaId;
     }
 
-    // Máquinas: gerente cadastra; status operacional entra no
-    // apontamento (próxima etapa, sob responsabilidade do líder).
+    // Máquinas pertencem à linha. Gerente e supervisor cadastram
+    // e editam; desativar/excluir, só o gerente. O status
+    // operacional entra no apontamento (sob responsabilidade
+    // do líder).
     match /maquinas/{maquinaId} {
       allow read: if ativoNaEmpresa(resource.data.empresaId);
-      allow create: if gerenteDaEmpresa(request.resource.data.empresaId);
-      allow update, delete: if gerenteDaEmpresa(resource.data.empresaId)
+      allow create: if gerenteOuSupervisor(request.resource.data.empresaId);
+      allow update: if gerenteOuSupervisor(resource.data.empresaId)
         && request.resource.data.empresaId == resource.data.empresaId;
+      allow delete: if gerenteDaEmpresa(resource.data.empresaId);
     }
 
     // Todo o resto, negado.

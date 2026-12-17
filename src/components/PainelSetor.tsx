@@ -2,15 +2,25 @@
 
 import { useEffect, useState } from "react";
 import {
+  addDoc,
   collection,
   doc,
   getDoc,
   onSnapshot,
   query,
+  serverTimestamp,
+  updateDoc,
   where,
 } from "firebase/firestore";
 import { db, type UserProfile } from "@/lib/firebase";
-import type { Equipe, Linha, Setor } from "@/lib/modelos";
+import {
+  ROTULO_STATUS_MAQUINA,
+  type Equipe,
+  type Linha,
+  type Maquina,
+  type Setor,
+  type StatusMaquina,
+} from "@/lib/modelos";
 
 type ComId<T> = T & { id: string };
 
@@ -44,6 +54,13 @@ export function PainelSetor({
   const [setor, setSetor] = useState<ComId<Setor> | null>(null);
   const [linhas, setLinhas] = useState<ComId<Linha>[]>([]);
   const [equipes, setEquipes] = useState<ComId<Equipe>[]>([]);
+  const [maquinas, setMaquinas] = useState<ComId<Maquina>[]>([]);
+  const [nomeMaquina, setNomeMaquina] = useState("");
+  const [codigoMaquina, setCodigoMaquina] = useState("");
+  const [linhaMaquina, setLinhaMaquina] = useState("");
+  const [msgMaquina, setMsgMaquina] = useState("");
+  const podeEditarMaquina =
+    perfil.cargo === "gerente" || perfil.cargo === "supervisor";
 
   useEffect(() => {
     getDoc(doc(db, "setores", setorId)).then((snap) => {
@@ -64,9 +81,47 @@ export function PainelSetor({
     const parar = [
       ouvir<Linha>("linhas", setLinhas),
       ouvir<Equipe>("equipes", setEquipes),
+      ouvir<Maquina>("maquinas", setMaquinas),
     ];
     return () => parar.forEach((p) => p());
   }, [empresaId, setorId]);
+
+  async function criarMaquina(e: React.FormEvent) {
+    e.preventDefault();
+    setMsgMaquina("");
+    try {
+      await addDoc(collection(db, "maquinas"), {
+        empresaId,
+        setorId,
+        linhaId: linhaMaquina,
+        nome: nomeMaquina.trim(),
+        codigo: codigoMaquina.trim(),
+        status: "rodando" as StatusMaquina,
+        statusDesde: serverTimestamp(),
+        ativo: true,
+        criadoEm: serverTimestamp(),
+        atualizadoEm: serverTimestamp(),
+      });
+      setNomeMaquina("");
+      setCodigoMaquina("");
+      setMsgMaquina("Máquina cadastrada. ✅");
+    } catch {
+      setMsgMaquina("Não consegui cadastrar. Confira as regras publicadas.");
+    }
+  }
+
+  async function editarMaquina(m: ComId<Maquina>) {
+    const novo = window.prompt("Novo nome da máquina:", m.nome)?.trim();
+    if (!novo || novo === m.nome) return;
+    try {
+      await updateDoc(doc(db, "maquinas", m.id), {
+        nome: novo,
+        atualizadoEm: serverTimestamp(),
+      });
+    } catch {
+      setMsgMaquina("Não consegui editar a máquina.");
+    }
+  }
 
   const classe = CLASSE_COR[setor?.cor ?? "azul"] ?? CLASSE_COR.azul;
   const linhasAtivas = linhas.filter((l) => l.ativo);
@@ -138,6 +193,37 @@ export function PainelSetor({
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
                   Rodando · demonstração
                 </p>
+                <div className="mt-3 space-y-1.5">
+                  {maquinas
+                    .filter((m) => m.linhaId === l.id && m.ativo)
+                    .map((m) => (
+                      <p key={m.id} className="flex items-center justify-between gap-2 text-sm text-zinc-200">
+                        <span className="min-w-0 truncate">
+                          ⚙️ {m.nome}
+                          {m.codigo && (
+                            <span className="text-xs text-zinc-500"> · {m.codigo}</span>
+                          )}
+                          <span className="text-xs text-zinc-500">
+                            {" "}· {ROTULO_STATUS_MAQUINA[m.status]}
+                          </span>
+                        </span>
+                        {podeEditarMaquina && (
+                          <button
+                            onClick={() => editarMaquina(m)}
+                            className="shrink-0 text-xs text-zinc-400 underline-offset-2 transition hover:text-white hover:underline"
+                          >
+                            editar
+                          </button>
+                        )}
+                      </p>
+                    ))}
+                  {maquinas.filter((m) => m.linhaId === l.id && m.ativo)
+                    .length === 0 && (
+                    <p className="text-xs text-zinc-600">
+                      Nenhuma máquina cadastrada nesta linha.
+                    </p>
+                  )}
+                </div>
                 <p className="mt-3 text-xs text-zinc-500">
                   Equipes:{" "}
                   {equipesAtivas
@@ -155,6 +241,67 @@ export function PainelSetor({
           )}
         </div>
       </section>
+
+      {podeEditarMaquina && (
+        <section className="max-w-xl rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+          <h3 className="text-sm font-semibold text-emerald-400">
+            Nova máquina
+          </h3>
+          <form onSubmit={criarMaquina} className="mt-3 space-y-3">
+            <div>
+              <label className="text-[13px] font-semibold uppercase tracking-wider text-zinc-300">
+                Linha da máquina
+              </label>
+              <select
+                value={linhaMaquina}
+                onChange={(e) => setLinhaMaquina(e.target.value)}
+                required
+                className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-base text-white outline-none transition focus:border-emerald-500"
+              >
+                <option value="">Escolha a linha…</option>
+                {linhasAtivas.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.nome}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-[13px] font-semibold uppercase tracking-wider text-zinc-300">
+                Nome da máquina
+              </label>
+              <input
+                value={nomeMaquina}
+                onChange={(e) => setNomeMaquina(e.target.value)}
+                placeholder="Ex.: Prensa 04"
+                required
+                className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-base text-white outline-none transition focus:border-emerald-500"
+              />
+            </div>
+            <div>
+              <label className="text-[13px] font-semibold uppercase tracking-wider text-zinc-300">
+                Código
+              </label>
+              <input
+                value={codigoMaquina}
+                onChange={(e) => setCodigoMaquina(e.target.value)}
+                placeholder="Ex.: PRE-04"
+                className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-base text-white outline-none transition focus:border-emerald-500"
+              />
+            </div>
+            {msgMaquina && (
+              <p className="text-sm text-emerald-400">{msgMaquina}</p>
+            )}
+            <button
+              type="submit"
+              disabled={linhasAtivas.length === 0}
+              className="rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-400 disabled:opacity-50"
+            >
+              Cadastrar máquina
+            </button>
+          </form>
+        </section>
+      )}
 
       <section>
         <h3 className="text-lg font-bold">Equipes e turnos</h3>

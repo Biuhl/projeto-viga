@@ -44,7 +44,8 @@ export type StatusMaquina = "rodando" | "parada" | "manutencao" | "setup";
 
 export interface Maquina {
   empresaId: string;
-  equipeId: string;
+  // Decisão do Gabriel (2026-12-16): máquina pertence à LINHA,
+  // não à equipe. Gerente e supervisor editam as máquinas.
   setorId: string;
   linhaId: string;
   nome: string;
