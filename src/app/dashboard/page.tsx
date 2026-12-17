@@ -8,6 +8,7 @@ import { AguardandoAprovacao } from "@/components/AguardandoAprovacao";
 import { GerentePanel } from "@/components/GerentePanel";
 import { PerfilPanel } from "@/components/PerfilPanel";
 import { SetoresPainel } from "@/components/SetoresPainel";
+import { PainelSetor } from "@/components/PainelSetor";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -70,7 +71,7 @@ export default function DashboardPage() {
   const [usuario, setUsuario] = useState<User | null>(null);
   const [perfil, setPerfil] = useState<UserProfile | null>(null);
   const [carregando, setCarregando] = useState(true);
-  const [tela, setTela] = useState<"painel" | "estrutura" | "perfil">("painel");
+  const [tela, setTela] = useState<"painel" | "estrutura" | "perfil" | "setor">("painel");
   const [setorInicial, setSetorInicial] = useState<string | null>(null);
 
   useEffect(() => {
@@ -256,6 +257,14 @@ export default function DashboardPage() {
           <GerentePanel perfil={perfil} uid={usuario.uid} setorInicial={setorInicial} />
         )}
 
+        {tela === "setor" && setorInicial && (
+          <PainelSetor
+            perfil={perfil}
+            setorId={setorInicial}
+            aoVoltar={() => setTela("painel")}
+          />
+        )}
+
         {tela === "perfil" && usuario && (
           <PerfilPanel perfil={perfil} uid={usuario.uid} aoSalvar={setPerfil} />
         )}
@@ -266,7 +275,7 @@ export default function DashboardPage() {
           perfil={perfil}
           aoAbrirSetor={(id) => {
             setSetorInicial(id);
-            setTela("estrutura");
+            setTela("setor");
           }}
         />
 

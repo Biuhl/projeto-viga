@@ -1,0 +1,182 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  collection,
+  doc,
+  getDoc,
+  onSnapshot,
+  query,
+  where,
+} from "firebase/firestore";
+import { db, type UserProfile } from "@/lib/firebase";
+import type { Equipe, Linha, Setor } from "@/lib/modelos";
+
+type ComId<T> = T & { id: string };
+
+const CLASSE_COR: Record<string, string> = {
+  azul: "bg-blue-600",
+  verde: "bg-emerald-600",
+  roxo: "bg-violet-600",
+  laranja: "bg-orange-600",
+  rosa: "bg-pink-600",
+  ciano: "bg-cyan-600",
+  vermelho: "bg-red-600",
+  amarelo: "bg-yellow-500",
+};
+
+/**
+ * Painel específico do setor: somente leitura/operacao.
+ * Nao cria, nao edita, nao exclui — isso fica na Estrutura.
+ * Conteudo operacional ainda demonstrativo ate o motor de
+ * apontamento existir.
+ */
+export function PainelSetor({
+  perfil,
+  setorId,
+  aoVoltar,
+}: {
+  perfil: UserProfile;
+  setorId: string;
+  aoVoltar: () => void;
+}) {
+  const empresaId = perfil.empresaId;
+  const [setor, setSetor] = useState<ComId<Setor> | null>(null);
+  const [linhas, setLinhas] = useState<ComId<Linha>[]>([]);
+  const [equipes, setEquipes] = useState<ComId<Equipe>[]>([]);
+
+  useEffect(() => {
+    getDoc(doc(db, "setores", setorId)).then((snap) => {
+      if (snap.exists())
+        setSetor({ id: snap.id, ...(snap.data() as Setor) });
+    });
+    if (!empresaId) return;
+    const ouvir = <T,>(colecao: string, set: (v: ComId<T>[]) => void) =>
+      onSnapshot(
+        query(
+          collection(db, colecao),
+          where("empresaId", "==", empresaId),
+          where("setorId", "==", setorId)
+        ),
+        (snap) => set(snap.docs.map((d) => ({ id: d.id, ...(d.data() as T) }))),
+        () => {}
+      );
+    const parar = [
+      ouvir<Linha>("linhas", setLinhas),
+      ouvir<Equipe>("equipes", setEquipes),
+    ];
+    return () => parar.forEach((p) => p());
+  }, [empresaId, setorId]);
+
+  const classe = CLASSE_COR[setor?.cor ?? "azul"] ?? CLASSE_COR.azul;
+  const linhasAtivas = linhas.filter((l) => l.ativo);
+  const equipesAtivas = equipes.filter((eq) => eq.ativo);
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <button
+          onClick={aoVoltar}
+          className="rounded-lg border border-red-900/70 bg-red-950/30 px-3 py-1.5 text-xs font-semibold text-red-300 transition hover:bg-red-950/60"
+        >
+          ← Voltar aos setores
+        </button>
+        <div className="mt-4 flex items-center gap-4">
+          <span
+            className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-2xl font-bold text-white ${classe}`}
+          >
+            {(setor?.nome ?? "?").trim().charAt(0).toUpperCase()}
+          </span>
+          <div>
+            <h2 className="text-2xl font-bold">
+              {setor ? `Setor ${setor.nome}` : "Carregando setor..."}
+            </h2>
+            <p className="text-sm text-zinc-500">
+              Painel operacional do setor
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-3 rounded-lg border border-blue-900/50 bg-blue-950/20 px-4 py-3">
+        <div className="h-2 w-2 shrink-0 rounded-full bg-blue-500" />
+        <p className="text-xs text-blue-300">
+          Conteúdo demonstrativo até o motor de apontamento funcionar.
+        </p>
+      </div>
+
+      <section className="grid gap-4 sm:grid-cols-3">
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+          <p className="text-xs text-zinc-500">Produção do turno</p>
+          <h3 className="mt-2 text-2xl font-bold">1.240</h3>
+          <p className="mt-1 text-xs text-emerald-400">↑ 6,2% vs. turno anterior</p>
+        </div>
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+          <p className="text-xs text-zinc-500">Paradas no turno</p>
+          <h3 className="mt-2 text-2xl font-bold">3</h3>
+          <p className="mt-1 text-xs text-yellow-400">47 min no total</p>
+        </div>
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+          <p className="text-xs text-zinc-500">Eficiência</p>
+          <h3 className="mt-2 text-2xl font-bold">84,1%</h3>
+          <p className="mt-1 text-xs text-zinc-500">meta: 85%</p>
+        </div>
+      </section>
+
+      <section>
+        <h3 className="text-lg font-bold">Linhas</h3>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {linhasAtivas.map((l) => (
+            <div
+              key={l.id}
+              className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900"
+            >
+              <div className={`h-2 ${classe}`} />
+              <div className="p-5">
+                <p className="text-xl font-bold text-white">{l.nome}</p>
+                <p className="mt-1 flex items-center gap-2 text-xs text-emerald-400">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  Rodando · demonstração
+                </p>
+                <p className="mt-3 text-xs text-zinc-500">
+                  Equipes:{" "}
+                  {equipesAtivas
+                    .filter((eq) => eq.linhaId === l.id)
+                    .map((eq) => eq.nome)
+                    .join(", ") || "—"}
+                </p>
+              </div>
+            </div>
+          ))}
+          {linhasAtivas.length === 0 && (
+            <p className="text-sm text-zinc-600">
+              Nenhuma linha neste setor ainda.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section>
+        <h3 className="text-lg font-bold">Equipes e turnos</h3>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {equipesAtivas.map((eq) => (
+            <div
+              key={eq.id}
+              className="rounded-xl border border-zinc-800 bg-zinc-900 p-5"
+            >
+              <p className="text-xl font-bold text-white">{eq.nome}</p>
+              <p className="mt-1 text-xs text-zinc-500">
+                {linhas.find((l) => l.id === eq.linhaId)?.nome ?? "—"}
+              </p>
+            </div>
+          ))}
+          {equipesAtivas.length === 0 && (
+            <p className="text-sm text-zinc-600">
+              Nenhuma equipe neste setor ainda.
+            </p>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
