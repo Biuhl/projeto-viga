@@ -37,10 +37,9 @@ const CLASSE_COR: Record<string, string> = {
 };
 
 /**
- * Painel específico do setor: somente leitura/operacao.
- * Nao cria, nao edita, nao exclui — isso fica na Estrutura.
- * Conteudo operacional ainda demonstrativo ate o motor de
- * apontamento existir.
+ * Painel específico do setor: dados reais — status das máquinas,
+ * produção hora a hora por linha e equipes. Estrutura fica na
+ * tela Estrutura.
  */
 export function PainelSetor({
   perfil,
@@ -154,28 +153,32 @@ export function PainelSetor({
         </div>
       </div>
 
-      <div className="flex items-center gap-3 rounded-lg border border-blue-900/50 bg-blue-950/20 px-4 py-3">
-        <div className="h-2 w-2 shrink-0 rounded-full bg-blue-500" />
-        <p className="text-xs text-blue-300">
-          Conteúdo demonstrativo até o motor de apontamento funcionar.
-        </p>
-      </div>
-
       <section className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
-          <p className="text-xs text-zinc-500">Produção do turno</p>
-          <h3 className="mt-2 text-2xl font-bold">1.240</h3>
-          <p className="mt-1 text-xs text-emerald-400">↑ 6,2% vs. turno anterior</p>
+          <p className="text-xs text-zinc-500">Máquinas rodando</p>
+          <h3 className="mt-2 text-2xl font-bold text-emerald-400">
+            {maquinas.filter((m) => m.ativo && m.status === "rodando").length}
+            <span className="text-base text-zinc-500">
+              {" "}/ {maquinas.filter((m) => m.ativo).length}
+            </span>
+          </h3>
+          <p className="mt-1 text-xs text-zinc-500">status real das máquinas</p>
         </div>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
-          <p className="text-xs text-zinc-500">Paradas no turno</p>
-          <h3 className="mt-2 text-2xl font-bold">3</h3>
-          <p className="mt-1 text-xs text-yellow-400">47 min no total</p>
+          <p className="text-xs text-zinc-500">Máquinas paradas</p>
+          <h3 className="mt-2 text-2xl font-bold text-amber-400">
+            {maquinas.filter((m) => m.ativo && m.status !== "rodando").length}
+          </h3>
+          <p className="mt-1 text-xs text-zinc-500">
+            parada, manutenção ou setup
+          </p>
         </div>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
-          <p className="text-xs text-zinc-500">Eficiência</p>
-          <h3 className="mt-2 text-2xl font-bold">84,1%</h3>
-          <p className="mt-1 text-xs text-zinc-500">meta: 85%</p>
+          <p className="text-xs text-zinc-500">Linhas ativas</p>
+          <h3 className="mt-2 text-2xl font-bold">{linhasAtivas.length}</h3>
+          <p className="mt-1 text-xs text-zinc-500">
+            {equipesAtivas.length} equipe(s) no setor
+          </p>
         </div>
       </section>
 
@@ -190,10 +193,38 @@ export function PainelSetor({
               <div className={`h-2 ${classe}`} />
               <div className="p-5">
                 <p className="text-xl font-bold text-white">{l.nome}</p>
-                <p className="mt-1 flex items-center gap-2 text-xs text-emerald-400">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  Rodando · demonstração
-                </p>
+                {(() => {
+                  const daLinha = maquinas.filter(
+                    (m) => m.linhaId === l.id && m.ativo
+                  );
+                  const rodando = daLinha.filter(
+                    (m) => m.status === "rodando"
+                  ).length;
+                  return (
+                    <p
+                      className={`mt-1 flex items-center gap-2 text-xs ${
+                        daLinha.length === 0
+                          ? "text-zinc-500"
+                          : rodando === daLinha.length
+                            ? "text-emerald-400"
+                            : "text-amber-400"
+                      }`}
+                    >
+                      <span
+                        className={`h-2 w-2 rounded-full ${
+                          daLinha.length === 0
+                            ? "bg-zinc-600"
+                            : rodando === daLinha.length
+                              ? "animate-pulse bg-emerald-500"
+                              : "bg-amber-500"
+                        }`}
+                      />
+                      {daLinha.length === 0
+                        ? "Sem máquinas cadastradas"
+                        : `${rodando} de ${daLinha.length} máquina(s) rodando`}
+                    </p>
+                  );
+                })()}
                 <div className="mt-3 space-y-1.5">
                   {maquinas
                     .filter((m) => m.linhaId === l.id && m.ativo)

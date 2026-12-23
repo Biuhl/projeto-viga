@@ -48,6 +48,14 @@ export function ProducaoLinha({
   const [horaInput, setHoraInput] = useState("");
   const [qtdInput, setQtdInput] = useState("");
   const [msg, setMsg] = useState("");
+  const [inicioInput, setInicioInput] = useState("6");
+  const [agora, setAgora] = useState(() => new Date());
+
+  // Rotina: relógio do painel, atualiza a cada 20s.
+  useEffect(() => {
+    const t = setInterval(() => setAgora(new Date()), 20000);
+    return () => clearInterval(t);
+  }, []);
 
   useEffect(() => {
     if (!empresaId) return;
@@ -80,6 +88,13 @@ export function ProducaoLinha({
   }, [empresaId, linha.id, turno]);
 
   const horas = meta?.horasTurno ?? 8;
+  const horaInicio = meta?.horaInicio ?? 6;
+  const horaFim = (horaInicio + horas) % 24;
+  const rotuloHora = (h: number) =>
+    `${String((horaInicio + h - 1) % 24).padStart(2, "0")}:00`;
+  // Em que hora do turno estamos agora (null = fora do turno).
+  const decorrido = (agora.getHours() - horaInicio + 24) % 24;
+  const horaAtual = decorrido < horas ? decorrido + 1 : null;
   const metaTurno = meta?.metaTurno ?? 0;
   const metaHora = metaTurno > 0 ? metaTurno / horas : 0;
 
@@ -115,6 +130,7 @@ export function ProducaoLinha({
         turno,
         metaTurno: metaValor,
         horasTurno: horasValor,
+        horaInicio: Math.min(Math.max(Number(inicioInput) || 0, 0), 23),
         atualizadoEm: serverTimestamp(),
       });
       setMsg("Meta salva. ✅");
@@ -175,6 +191,28 @@ export function ProducaoLinha({
         </div>
       </div>
 
+      <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
+            horaAtual
+              ? "bg-emerald-950 text-emerald-300"
+              : "bg-zinc-800 text-zinc-400"
+          }`}
+        >
+          <span
+            className={`h-2 w-2 rounded-full ${
+              horaAtual ? "animate-pulse bg-emerald-400" : "bg-zinc-500"
+            }`}
+          />
+          {horaAtual
+            ? `Rodando agora · ${rotuloHora(horaAtual)}–${rotuloHora(horaAtual + 1)} (${horaAtual}ª hora)`
+            : `Fora do turno · ${String(horaInicio).padStart(2, "0")}:00–${String(horaFim).padStart(2, "0")}:00`}
+        </span>
+        <span className="text-xs text-zinc-500">
+          relógio {String(agora.getHours()).padStart(2, "0")}:
+          {String(agora.getMinutes()).padStart(2, "0")}
+        </span>
+      </p>
       <p className="mt-2 text-sm text-zinc-400">
         {metaTurno > 0 ? (
           <>
@@ -211,6 +249,8 @@ export function ProducaoLinha({
                 )}
                 <div
                   className={`w-full rounded-t-md transition-all duration-300 ${
+                    horaAtual === h.hora ? "ring-2 ring-emerald-300/80" : ""
+                  } ${
                     !h.apontado
                       ? "bg-zinc-800"
                       : bateu
@@ -220,7 +260,15 @@ export function ProducaoLinha({
                   style={{ height: `${altura}%` }}
                 />
               </div>
-              <span className="text-[10px] text-zinc-500">{h.hora}ª h</span>
+              <span
+                className={`text-[10px] ${
+                  horaAtual === h.hora
+                    ? "font-bold text-emerald-300"
+                    : "text-zinc-500"
+                }`}
+              >
+                {rotuloHora(h.hora)}
+              </span>
             </div>
           );
         })}
@@ -256,7 +304,7 @@ export function ProducaoLinha({
             max={horas}
             value={horaInput}
             onChange={(e) => setHoraInput(e.target.value)}
-            placeholder={`1–${horas}`}
+            placeholder={horaAtual ? `agora: ${horaAtual}ª` : `1–${horas}`}
           />
         </label>
         <label className="text-xs text-zinc-400">
@@ -280,7 +328,7 @@ export function ProducaoLinha({
       {podeEditarMeta && (
         <form
           onSubmit={salvarMeta}
-          className="mt-4 grid grid-cols-[1fr_1fr_auto] items-end gap-2 border-t border-zinc-800 pt-4"
+          className="mt-4 grid grid-cols-2 items-end gap-2 border-t border-zinc-800 pt-4 sm:grid-cols-[1fr_1fr_1fr_auto]"
         >
           <label className="text-xs text-zinc-400">
             Meta do turno (peças)
@@ -304,6 +352,19 @@ export function ProducaoLinha({
               max={24}
               value={horasInput}
               onChange={(e) => setHorasInput(e.target.value)}
+            />
+          </label>
+          <label className="text-xs text-zinc-400">
+            Início do turno (relógio)
+            <input
+              className={inputCls}
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={23}
+              value={inicioInput}
+              onChange={(e) => setInicioInput(e.target.value)}
+              placeholder="Ex.: 6 = 06:00"
             />
           </label>
           <button className="min-h-11 rounded-lg border border-emerald-700 px-4 font-semibold text-emerald-300 transition hover:bg-emerald-950 active:scale-95">

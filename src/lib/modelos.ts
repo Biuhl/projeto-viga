@@ -77,6 +77,7 @@ export interface MetaTurno {
   turno: number; // 1, 2 ou 3
   metaTurno: number; // peças no turno
   horasTurno: number; // horas trabalhadas do turno (editável)
+  horaInicio?: number; // hora do relógio em que o turno começa (0–23)
 }
 
 /** Apontamento manual do líder, hora a hora, no tablet da linha. */
