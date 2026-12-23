@@ -78,7 +78,7 @@ export default function DashboardPage() {
 
   // Ao rolar, o cabeçalho encolhe para dar espaço ao painel.
   useEffect(() => {
-    const aoRolar = () => setCabecalhoCompacto(window.scrollY > 90);
+    const aoRolar = () => setCabecalhoCompacto(window.scrollY > 260);
     aoRolar();
     window.addEventListener("scroll", aoRolar, { passive: true });
     return () => window.removeEventListener("scroll", aoRolar);
@@ -281,23 +281,42 @@ export default function DashboardPage() {
       <div className="min-w-0 flex-1">
       <div className="mx-auto max-w-7xl p-4 md:p-8">
 
-        {/* HEADER */}
-        <header className={`sticky top-0 z-20 -mx-4 mb-8 flex overflow-hidden rounded-b-[2rem] border-b border-emerald-100 bg-gradient-to-br from-white via-emerald-50 to-zinc-200 text-zinc-950 shadow-[0_18px_50px_rgba(0,0,0,0.35)] transition-all duration-300 md:-mx-8 md:flex-row md:items-center md:justify-between md:px-8 ${
+        {/* BARRA COMPACTA: aparece por cima ao rolar, sem mudar a altura
+            da página (o cabeçalho grande rola junto e sai da tela).
+            Antes o próprio cabeçalho encolhia sendo sticky, a página
+            perdia altura, o scroll voltava e ele ficava expandindo e
+            encolhendo em loop, sobrepondo os textos no mobile. */}
+        <div
+          aria-hidden={!cabecalhoCompacto}
+          className={`fixed right-0 top-0 z-30 transition-all duration-300 ${
+            tela === "painel" ? "left-0 md:left-56" : "left-16 md:left-56"
+          } ${
             cabecalhoCompacto
-              ? "flex-row items-center justify-between gap-3 px-4 pb-3 pt-3"
-              : "flex-col gap-5 px-5 pb-6 pt-5"
-          }`}>
+              ? "translate-y-0 opacity-100"
+              : "pointer-events-none -translate-y-full opacity-0"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-3 border-b border-emerald-100 bg-gradient-to-br from-white via-emerald-50 to-zinc-200 px-4 py-2.5 text-zinc-950 shadow-[0_14px_36px_rgba(0,0,0,0.35)] md:px-8">
+            <span className="min-w-0 truncate text-base font-black tracking-tight md:text-lg">
+              Olá, {perfil?.nome || usuario?.displayName || usuario?.email}
+            </span>
+            <EmpresaBanner empresaId={perfil.empresaId} compacto />
+          </div>
+        </div>
+
+        {/* HEADER */}
+        <header className="-mx-4 mb-8 flex flex-col gap-5 overflow-hidden rounded-b-[2rem] border-b border-emerald-100 bg-gradient-to-br from-white via-emerald-50 to-zinc-200 px-5 pb-6 pt-5 text-zinc-950 shadow-[0_18px_50px_rgba(0,0,0,0.35)] md:-mx-8 md:flex-row md:items-center md:justify-between md:px-8">
           <div>
-            <span className={`text-xs font-bold uppercase tracking-[0.24em] text-emerald-700 ${cabecalhoCompacto ? "hidden" : ""}`}>
+            <span className="text-xs font-bold uppercase tracking-[0.24em] text-emerald-700">
               VIGA Operacional
             </span>
 
-            <h1 className={`font-black tracking-tight text-zinc-950 transition-all duration-300 ${cabecalhoCompacto ? "mt-0 text-lg md:text-xl" : "mt-2 text-3xl md:text-4xl"}`}>
+            <h1 className="mt-2 text-3xl font-black tracking-tight text-zinc-950 md:text-4xl">
               Olá, {perfil?.nome || usuario?.displayName || usuario?.email}
             </h1>
 
             {/* BADGE DE CARGO + SETOR (novo) */}
-            <div className={`mt-2 flex flex-wrap items-center gap-2 ${cabecalhoCompacto ? "hidden" : ""}`}>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               {perfil ? (
                 <>
                   <span className="inline-flex items-center rounded-full border border-emerald-700/20 bg-emerald-600/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
@@ -321,12 +340,12 @@ export default function DashboardPage() {
               )}
             </div>
 
-            <p className={`mt-2 text-sm font-medium text-zinc-600 ${cabecalhoCompacto ? "hidden" : ""}`}>
+            <p className="mt-2 text-sm font-medium text-zinc-600">
               Visão geral da operação
             </p>
           </div>
 
-          <EmpresaBanner empresaId={perfil.empresaId} compacto={cabecalhoCompacto} />
+          <EmpresaBanner empresaId={perfil.empresaId} />
         </header>
 
         {/* ESTRUTURA DA OPERAÇÃO (gerente) */}
