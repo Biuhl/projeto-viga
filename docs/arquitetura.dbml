@@ -1,0 +1,37 @@
+---
+diagram_type: arch
+---
+
+// VIGA — arquitetura atual (fundação construída e publicada)
+// Cole este arquivo num diagrama novo do dbdiagram.io ou guarde no repo projeto-viga.
+
+Internet "Tablet na linha (operador)" as tablet {
+  Note: 'Operador sem usuário próprio: aponta a parada e o líder responde pelo apontamento'
+}
+
+Internet "Celular / PC (gerente, supervisor, líder)" as gestao
+
+Server "VIGA Web (Next.js)" as viga [type: 'nodejs']
+
+Server "GitHub Pages" as pages [type: 'github']
+
+Server "GitHub Actions (build e deploy)" as actions [type: 'githubactions']
+
+Server "Firebase Auth" as auth [type: 'firebase'] {
+  Note: 'Cadastro entra aguardando validação; empresaId é o vínculo real com a empresa'
+}
+
+Database "Cloud Firestore" as firestore [type: 'firebase'] {
+  Note: 'Multi-empresa por empresaId. Setor, linha e equipe são desativados, nunca apagados, para preservar o histórico. Máquina pertence à linha.'
+}
+
+Group "GitHub" as github { pages actions }
+
+Group "Firebase" as firebase { auth firestore }
+
+Link: tablet > viga [label: 'aponta paradas da linha', proto: HTTPS]
+Link: gestao > viga [label: 'cria estrutura, cadastra máquinas e lê o painel', proto: HTTPS]
+Link: pages - viga [label: 'hospeda o site publicado']
+Link: actions > pages [label: 'publica o deploy']
+Link: viga > auth [label: 'login e cadastro com aprovação', proto: HTTPS]
+Link: viga > firestore [label: 'empresas, setores, linhas, equipes, máquinas e apontamentos', proto: HTTPS]
