@@ -66,3 +66,27 @@ export const ROTULO_STATUS_MAQUINA: Record<StatusMaquina, string> = {
   manutencao: "Manutenção",
   setup: "Setup",
 };
+
+/** Meta de produção de uma linha num turno (decisão 2026-12-23):
+ *  gerente e supervisor editam; meta/hora = metaTurno / horasTurno.
+ *  Sem desconto de almoço: linha roda 24h com revezamento. */
+export interface MetaTurno {
+  empresaId: string;
+  setorId: string;
+  linhaId: string;
+  turno: number; // 1, 2 ou 3
+  metaTurno: number; // peças no turno
+  horasTurno: number; // horas trabalhadas do turno (editável)
+}
+
+/** Apontamento manual do líder, hora a hora, no tablet da linha. */
+export interface ApontamentoProducao {
+  empresaId: string;
+  setorId: string;
+  linhaId: string;
+  turno: number;
+  data: string; // AAAA-MM-DD
+  hora: number; // 1ª, 2ª, 3ª... hora do turno
+  quantidade: number; // peças produzidas naquela hora
+  apontadoPor: string;
+}

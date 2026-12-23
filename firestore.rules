@@ -122,6 +122,21 @@ service cloud.firestore {
     }
 
     // Todo o resto, negado.
+    // Meta do turno: gerente e supervisor editam.
+    match /metasTurno/{metaId} {
+      allow read: if ativoNaEmpresa(resource.data.empresaId);
+      allow create, update: if gerenteOuSupervisor(request.resource.data.empresaId);
+      allow delete: if gerenteDaEmpresa(resource.data.empresaId);
+    }
+
+    // Apontamento hora a hora: qualquer ativo da empresa aponta
+    // (líder no tablet); correção só gerente/supervisor.
+    match /apontamentos/{apontamentoId} {
+      allow read: if ativoNaEmpresa(resource.data.empresaId);
+      allow create: if ativoNaEmpresa(request.resource.data.empresaId);
+      allow update, delete: if gerenteOuSupervisor(resource.data.empresaId);
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

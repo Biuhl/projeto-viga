@@ -13,6 +13,7 @@ import {
   where,
 } from "firebase/firestore";
 import { db, type UserProfile } from "@/lib/firebase";
+import { ProducaoLinha } from "@/components/ProducaoLinha";
 import {
   ROTULO_STATUS_MAQUINA,
   type Equipe,
@@ -180,7 +181,7 @@ export function PainelSetor({
 
       <section>
         <h3 className="text-lg font-bold">Linhas</h3>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
           {linhasAtivas.map((l) => (
             <div
               key={l.id}
@@ -224,6 +225,7 @@ export function PainelSetor({
                     </p>
                   )}
                 </div>
+                <ProducaoLinha perfil={perfil} linha={l} />
                 <p className="mt-3 text-xs text-zinc-500">
                   Equipes:{" "}
                   {equipesAtivas
@@ -305,7 +307,7 @@ export function PainelSetor({
 
       <section>
         <h3 className="text-lg font-bold">Equipes e turnos</h3>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
           {equipesAtivas.map((eq) => (
             <div
               key={eq.id}
