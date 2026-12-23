@@ -30,6 +30,9 @@ export interface UserProfile {
    * da conta — nunca escolhido pela própria pessoa no cadastro.
    */
   empresaId?: string;
+  /** Setor e turno declarados pelo gerente ao autorizar. */
+  setorId?: string;
+  turno?: number;
   /** Empresa que a pessoa declarou no cadastro; o TI confere e
    *  copia para empresaId ao aprovar. Não libera acesso sozinha. */
   empresaSolicitadaId?: string;

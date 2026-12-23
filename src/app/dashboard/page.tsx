@@ -3,13 +3,15 @@
 import { useEffect, useState } from "react";
 import { auth, db, type UserProfile } from "@/lib/firebase";
 import { onAuthStateChanged, sendEmailVerification, signOut, type User } from "firebase/auth";
-import { doc, getDoc, serverTimestamp, updateDoc } from "firebase/firestore";
+import { doc, getDoc } from "firebase/firestore";
 import { AguardandoAprovacao } from "@/components/AguardandoAprovacao";
 import { GerentePanel } from "@/components/GerentePanel";
 import { PerfilPanel } from "@/components/PerfilPanel";
 import { ResumoGestor } from "@/components/ResumoGestor";
 import { SetoresPainel } from "@/components/SetoresPainel";
 import { PainelSetor } from "@/components/PainelSetor";
+import { GerenciaPanel } from "@/components/GerenciaPanel";
+import { TiPanel, EMAIL_TI } from "@/components/TiPanel";
 import { EmpresaBanner } from "@/components/EmpresaBanner";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -28,7 +30,7 @@ export default function DashboardPage() {
   const [usuario, setUsuario] = useState<User | null>(null);
   const [perfil, setPerfil] = useState<UserProfile | null>(null);
   const [carregando, setCarregando] = useState(true);
-  const [tela, setTela] = useState<"painel" | "estrutura" | "perfil" | "setor">("painel");
+  const [tela, setTela] = useState<"painel" | "estrutura" | "perfil" | "setor" | "gerencia" | "ti">("painel");
   const [setorInicial, setSetorInicial] = useState<string | null>(null);
   const [cabecalhoCompacto, setCabecalhoCompacto] = useState(false);
 
@@ -55,25 +57,9 @@ export default function DashboardPage() {
         if (snap.exists()) {
           let dados = snap.data() as UserProfile;
 
-          // Confirmou o e-mail? A conta se ativa sozinha e entra
-          // na empresa escolhida no cadastro (sem TI, sem gerente).
-          await user.reload();
-          if (
-            user.emailVerified &&
-            !dados.ativo &&
-            dados.empresaSolicitadaId
-          ) {
-            await updateDoc(doc(db, "users", user.uid), {
-              ativo: true,
-              empresaId: dados.empresaSolicitadaId,
-              atualizadoEm: serverTimestamp(),
-            });
-            dados = {
-              ...dados,
-              ativo: true,
-              empresaId: dados.empresaSolicitadaId,
-            };
-          }
+          // Hierarquia (2026-12-23): confirmar o e-mail não ativa
+          // mais sozinho. Gerente aguarda o TI; supervisor e líder
+          // aguardam o gerente declarar setor e turno.
 
           setPerfil(dados);
         } else {
@@ -136,7 +122,13 @@ export default function DashboardPage() {
   const itensMenu = [
     { id: "painel" as const, rotulo: "Painel", icone: "▦" },
     ...(perfil.cargo === "gerente"
-      ? [{ id: "estrutura" as const, rotulo: "Estrutura", icone: "▤" }]
+      ? [
+          { id: "estrutura" as const, rotulo: "Estrutura", icone: "▤" },
+          { id: "gerencia" as const, rotulo: "Gerência", icone: "👥" },
+        ]
+      : []),
+    ...(usuario?.email === EMAIL_TI
+      ? [{ id: "ti" as const, rotulo: "Área do TI", icone: "🛠️" }]
       : []),
     { id: "perfil" as const, rotulo: "Perfil", icone: "◉" },
   ];
@@ -295,6 +287,10 @@ export default function DashboardPage() {
           />
         )}
 
+        {tela === "gerencia" && perfil.cargo === "gerente" && (
+          <GerenciaPanel perfil={perfil} />
+        )}
+        {tela === "ti" && usuario?.email === EMAIL_TI && <TiPanel />}
         {tela === "perfil" && usuario && (
           <PerfilPanel perfil={perfil} uid={usuario.uid} aoSalvar={setPerfil} />
         )}

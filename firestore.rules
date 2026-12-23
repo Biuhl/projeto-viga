@@ -4,9 +4,10 @@ rules_version = '2';
 // Decisões (2026-12-16): multi-empresa com empresaId em tudo;
 // gerente faz parte da equipe que cria; operador não tem usuário
 // (aponta a parada sob responsabilidade do líder).
-// Validação por e-mail (decisão de 2026-12-23): sem TI e sem
-// gerente aprovando. Quem confirma o e-mail ativa a própria conta
-// e entra na empresa escolhida no cadastro, com o cargo escolhido.
+// Hierarquia (decisão de 2026-12-23, supersede a automática):
+// gerente aguarda validação do TI; supervisor e líder aguardam o
+// gerente da empresa declarar setor e turno. Recusar apaga a
+// solicitação. Confirmar o e-mail sozinho não libera nada.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -29,6 +30,11 @@ service cloud.firestore {
       return ativoNaEmpresa(empresaId) && meuPerfil().cargo == 'gerente';
     }
 
+    function ehTI() {
+      return logado()
+        && request.auth.token.email == 'gabriel.silva27513@gmail.com';
+    }
+
     function gerenteOuSupervisor(empresaId) {
       return ativoNaEmpresa(empresaId)
         && meuPerfil().cargo in ['gerente', 'supervisor'];
@@ -40,12 +46,17 @@ service cloud.firestore {
       // perfis da própria empresa (para montar equipes).
       allow get: if logado() && (
         request.auth.uid == uid
+        || ehTI()
         || (meuPerfil().ativo == true
             && resource.data.empresaId == meuPerfil().empresaId)
+        || gerenteDaEmpresa(resource.data.empresaSolicitadaId)
       );
-      allow list: if logado()
-        && meuPerfil().ativo == true
-        && resource.data.empresaId == meuPerfil().empresaId;
+      allow list: if logado() && (
+        ehTI()
+        || (meuPerfil().ativo == true
+            && resource.data.empresaId == meuPerfil().empresaId)
+        || gerenteDaEmpresa(resource.data.empresaSolicitadaId)
+      );
 
       // Cadastro: nasce inativo, sem empresa, com o próprio e-mail.
       allow create: if logado()
@@ -55,25 +66,31 @@ service cloud.firestore {
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.cargo in ['lider', 'supervisor', 'gerente'];
 
-      // A pessoa edita a própria foto e bio. E, com o e-mail
-      // confirmado, ativa a própria conta uma única vez,
-      // vinculando exatamente a empresa que declarou no cadastro.
-      allow update: if logado()
-        && request.auth.uid == uid
-        && (
-          request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['foto', 'bio', 'atualizadoEm'])
-          || (
-            request.auth.token.email_verified == true
-            && resource.data.ativo == false
-            && request.resource.data.ativo == true
-            && request.resource.data.empresaId
-                 == resource.data.empresaSolicitadaId
-            && request.resource.data.diff(resource.data).affectedKeys()
-                 .hasOnly(['ativo', 'empresaId', 'atualizadoEm'])
-          )
-        );
-      allow delete: if false;
+      // A pessoa edita a própria foto e bio. Autorização:
+      // TI valida gerente; gerente autoriza supervisor/líder da
+      // própria empresa declarando setor e turno.
+      allow update: if logado() && (
+        (request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['foto', 'bio', 'atualizadoEm']))
+        || (ehTI()
+          && resource.data.cargo == 'gerente'
+          && resource.data.ativo == false
+          && request.resource.data.ativo == true
+          && request.resource.data.empresaId
+               == resource.data.empresaSolicitadaId)
+        || (gerenteDaEmpresa(resource.data.empresaSolicitadaId)
+          && resource.data.cargo in ['supervisor', 'lider']
+          && resource.data.ativo == false
+          && request.resource.data.ativo == true
+          && request.resource.data.empresaId
+               == resource.data.empresaSolicitadaId)
+      );
+      // Recusar apaga a solicitação de vez.
+      allow delete: if logado() && resource.data.ativo == false && (
+        ehTI()
+        || gerenteDaEmpresa(resource.data.empresaSolicitadaId)
+      );
     }
 
     // Empresa: nome das empresas ativas é público para o dropdown

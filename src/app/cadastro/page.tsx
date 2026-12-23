@@ -130,7 +130,7 @@ export default function CadastroPage() {
           Criar conta no VIGA
         </h1>
         <p className="mt-1 text-sm text-zinc-400">
-          Cadastre seu acesso operacional. Você recebe um e-mail de confirmação e, clicando no link, sua conta libera na hora.
+          Cadastre seu acesso operacional. Você recebe um e-mail de confirmação e sua entrada é autorizada pela gerência da empresa.
         </p>
 
         <form onSubmit={handleCadastro} className="mt-6 flex flex-col gap-4">

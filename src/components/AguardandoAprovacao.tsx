@@ -58,7 +58,7 @@ export function AguardandoAprovacao({
               {" "}para <strong className="text-white">{email}</strong>
             </>
           ) : null}
-          . É só clicar no link dele pra liberar seu acesso ao painel. 📩
+          . Confirme pelo link e aguarde a autorização de entrada. 📩
         </p>
 
         {/* Passos do processo */}
@@ -92,15 +92,15 @@ export function AguardandoAprovacao({
               3
             </span>
             <span className="text-sm text-zinc-400">
-              Painel liberado — é só entrar e operar
+              Autorização da gerência — aí o painel libera
             </span>
           </li>
         </ol>
 
         <p className="mt-6 text-xs leading-relaxed text-zinc-500">
-          Confirmou? É só entrar novamente com seu e-mail e senha que o
-          painel abre liberado. Não achou o e-mail? Olha a caixa de spam
-          ou reenvia aqui embaixo. 💚
+          Confirmou o e-mail? Sua solicitação já está com a gerência
+          (gerente novo, com o TI). Quando autorizarem, é só entrar
+          novamente. Não achou o e-mail? Olha o spam ou reenvia. 💚
         </p>
 
         {onReenviarEmail && (
