@@ -66,8 +66,8 @@ export function EmpresaBanner({ empresaId }: { empresaId?: string }) {
     .join("");
 
   return (
-    <div className="flex items-center gap-4 self-start rounded-2xl border border-zinc-800 bg-zinc-900/70 py-3 pl-3 pr-5 shadow-[0_8px_30px_rgba(0,0,0,0.35)] md:self-center">
-      <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 ring-1 ring-white/20">
+    <div className="flex w-full max-w-md items-center gap-5 self-start rounded-[1.75rem] border border-white/70 bg-white/80 p-4 pr-6 shadow-[0_16px_40px_rgba(24,24,27,0.14)] backdrop-blur md:w-auto md:self-center">
+      <span className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-3xl bg-white p-3 shadow-inner ring-1 ring-zinc-200 md:h-28 md:w-28">
         {logo && !logoFalhou ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -77,20 +77,20 @@ export function EmpresaBanner({ empresaId }: { empresaId?: string }) {
             onError={() => setLogoFalhou(true)}
           />
         ) : (
-          <span className="flex h-full w-full items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-800 text-lg font-black tracking-wide text-white">
+          <span className="flex h-full w-full items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-800 text-3xl font-black tracking-wide text-white">
             {iniciais}
           </span>
         )}
       </span>
       <span className="min-w-0">
-        <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-400">
+        <span className="block text-[11px] font-bold uppercase tracking-[0.24em] text-emerald-700">
           Empresa
         </span>
-        <span className="block truncate text-lg font-bold leading-tight text-white">
+        <span className="block truncate text-2xl font-black leading-tight tracking-tight text-zinc-950 md:text-3xl">
           {empresa.nome}
         </span>
         {empresa.ramo && (
-          <span className="block text-xs text-zinc-400">
+          <span className="block text-sm font-medium text-zinc-600">
             Indústria {empresa.ramo.toLowerCase()}
           </span>
         )}

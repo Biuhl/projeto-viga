@@ -273,13 +273,13 @@ export default function DashboardPage() {
       <div className="mx-auto max-w-7xl p-4 md:p-8">
 
         {/* HEADER */}
-        <header className="sticky top-0 z-20 -mx-4 mb-8 flex flex-col gap-4 border-b border-zinc-800 bg-zinc-950/95 px-4 pb-4 pt-2 backdrop-blur md:-mx-8 md:flex-row md:items-center md:justify-between md:px-8">
+        <header className="sticky top-0 z-20 -mx-4 mb-8 flex flex-col gap-5 overflow-hidden rounded-b-[2rem] border-b border-emerald-100 bg-gradient-to-br from-white via-emerald-50 to-zinc-200 px-5 pb-6 pt-5 text-zinc-950 shadow-[0_18px_50px_rgba(0,0,0,0.35)] md:-mx-8 md:flex-row md:items-center md:justify-between md:px-8">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-500">
+            <span className="text-xs font-bold uppercase tracking-[0.24em] text-emerald-700">
               VIGA Operacional
             </span>
 
-            <h1 className="mt-2 text-2xl font-bold">
+            <h1 className="mt-2 text-3xl font-black tracking-tight text-zinc-950 md:text-4xl">
               Olá, {perfil?.nome || usuario?.displayName || usuario?.email}
             </h1>
 
@@ -287,7 +287,7 @@ export default function DashboardPage() {
             <div className="mt-2 flex flex-wrap items-center gap-2">
               {perfil ? (
                 <>
-                  <span className="inline-flex items-center rounded-full border border-blue-900/60 bg-blue-950/40 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-blue-300">
+                  <span className="inline-flex items-center rounded-full border border-emerald-700/20 bg-emerald-600/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
                     {rotuloCargo[perfil.cargo] ?? perfil.cargo}
                   </span>
                   {perfil.setor && (
@@ -308,7 +308,7 @@ export default function DashboardPage() {
               )}
             </div>
 
-            <p className="mt-2 text-sm text-zinc-500">
+            <p className="mt-2 text-sm font-medium text-zinc-600">
               Visão geral da operação
             </p>
           </div>
