@@ -78,7 +78,7 @@ export default function DashboardPage() {
 
   // Ao rolar, o cabeçalho encolhe para dar espaço ao painel.
   useEffect(() => {
-    const aoRolar = () => setCabecalhoCompacto(window.scrollY > 260);
+    const aoRolar = () => setCabecalhoCompacto(window.scrollY > 90);
     aoRolar();
     window.addEventListener("scroll", aoRolar, { passive: true });
     return () => window.removeEventListener("scroll", aoRolar);
@@ -190,7 +190,7 @@ export default function DashboardPage() {
   const inicial = (perfil.nome || "?").trim().charAt(0).toUpperCase();
 
   return (
-    <main className="flex min-h-screen overflow-x-clip bg-zinc-950 text-white">
+    <main className="flex min-h-dvh overflow-x-clip bg-zinc-950 text-white">
       <style>{`
         @keyframes viga-fumaca {
           0%, 72%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); transform: translateX(0); }
@@ -273,7 +273,7 @@ export default function DashboardPage() {
         <button
           onClick={() => setTela("estrutura")}
           aria-label="Abrir menu"
-          className="fixed bottom-6 right-6 z-10 flex h-[72px] w-[72px] items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-700 text-4xl shadow-[0_10px_30px_rgba(16,185,129,0.45)] ring-2 ring-emerald-300/60 transition active:scale-95 md:hidden"
+          className="fixed right-6 z-10 flex h-[72px] w-[72px] [bottom:calc(1.5rem+env(safe-area-inset-bottom))]" items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-700 text-4xl shadow-[0_10px_30px_rgba(16,185,129,0.45)] ring-2 ring-emerald-300/60 transition active:scale-95 md:hidden"
         >
           🚀
         </button>
@@ -281,42 +281,23 @@ export default function DashboardPage() {
       <div className="min-w-0 flex-1">
       <div className="mx-auto max-w-7xl p-4 md:p-8">
 
-        {/* BARRA COMPACTA: aparece por cima ao rolar, sem mudar a altura
-            da página (o cabeçalho grande rola junto e sai da tela).
-            Antes o próprio cabeçalho encolhia sendo sticky, a página
-            perdia altura, o scroll voltava e ele ficava expandindo e
-            encolhendo em loop, sobrepondo os textos no mobile. */}
-        <div
-          aria-hidden={!cabecalhoCompacto}
-          className={`fixed right-0 top-0 z-30 transition-all duration-300 ${
-            tela === "painel" ? "left-0 md:left-56" : "left-16 md:left-56"
-          } ${
-            cabecalhoCompacto
-              ? "translate-y-0 opacity-100"
-              : "pointer-events-none -translate-y-full opacity-0"
-          }`}
-        >
-          <div className="flex items-center justify-between gap-3 border-b border-emerald-100 bg-gradient-to-br from-white via-emerald-50 to-zinc-200 px-4 py-2.5 text-zinc-950 shadow-[0_14px_36px_rgba(0,0,0,0.35)] md:px-8">
-            <span className="min-w-0 truncate text-base font-black tracking-tight md:text-lg">
-              Olá, {perfil?.nome || usuario?.displayName || usuario?.email}
-            </span>
-            <EmpresaBanner empresaId={perfil.empresaId} compacto />
-          </div>
-        </div>
-
         {/* HEADER */}
-        <header className="-mx-4 mb-8 flex flex-col gap-5 overflow-hidden rounded-b-[2rem] border-b border-emerald-100 bg-gradient-to-br from-white via-emerald-50 to-zinc-200 px-5 pb-6 pt-5 text-zinc-950 shadow-[0_18px_50px_rgba(0,0,0,0.35)] md:-mx-8 md:flex-row md:items-center md:justify-between md:px-8">
+        <header className={`sticky top-0 z-20 -mx-4 mb-8 flex overflow-hidden [padding-top:env(safe-area-inset-top)] rounded-b-[2rem] border-b border-emerald-100 bg-gradient-to-br from-white via-emerald-50 to-zinc-200 text-zinc-950 shadow-[0_18px_50px_rgba(0,0,0,0.35)] transition-all duration-300 md:-mx-8 md:flex-row md:items-center md:justify-between md:px-8 ${
+            cabecalhoCompacto
+              ? "flex-row items-center justify-between gap-3 px-4 pb-3 pt-3"
+              : "flex-col gap-5 px-5 pb-6 pt-5"
+          }`}>
           <div>
-            <span className="text-xs font-bold uppercase tracking-[0.24em] text-emerald-700">
+            <span className={`text-xs font-bold uppercase tracking-[0.24em] text-emerald-700 ${cabecalhoCompacto ? "hidden" : ""}`}>
               VIGA Operacional
             </span>
 
-            <h1 className="mt-2 text-3xl font-black tracking-tight text-zinc-950 md:text-4xl">
+            <h1 className={`font-black tracking-tight text-zinc-950 transition-all duration-300 ${cabecalhoCompacto ? "mt-0 text-lg md:text-xl" : "mt-2 text-3xl md:text-4xl"}`}>
               Olá, {perfil?.nome || usuario?.displayName || usuario?.email}
             </h1>
 
             {/* BADGE DE CARGO + SETOR (novo) */}
-            <div className="mt-2 flex flex-wrap items-center gap-2">
+            <div className={`mt-2 flex flex-wrap items-center gap-2 ${cabecalhoCompacto ? "hidden" : ""}`}>
               {perfil ? (
                 <>
                   <span className="inline-flex items-center rounded-full border border-emerald-700/20 bg-emerald-600/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
@@ -340,12 +321,12 @@ export default function DashboardPage() {
               )}
             </div>
 
-            <p className="mt-2 text-sm font-medium text-zinc-600">
+            <p className={`mt-2 text-sm font-medium text-zinc-600 ${cabecalhoCompacto ? "hidden" : ""}`}>
               Visão geral da operação
             </p>
           </div>
 
-          <EmpresaBanner empresaId={perfil.empresaId} />
+          <EmpresaBanner empresaId={perfil.empresaId} compacto={cabecalhoCompacto} />
         </header>
 
         {/* ESTRUTURA DA OPERAÇÃO (gerente) */}

@@ -24,3 +24,48 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* ===== iPhone / iOS Safari (Apple Human Interface Guidelines) ===== */
+html {
+  /* Sem ajuste automático de fonte ao girar o aparelho */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  /* Altura dinâmica: acompanha a barra do Safari que some/aparece */
+  min-height: 100dvh;
+  /* Sem o "quique" de rolagem vazando para fora da página */
+  overscroll-behavior-y: none;
+  /* Sem flash cinza ao tocar */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Alvos de toque mínimos de 44pt (HIG) */
+button,
+a,
+select,
+input,
+textarea,
+[role="button"] {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+/* Inputs com 16px: abaixo disso o iOS dá zoom automático ao focar */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+/* Respeitar movimento reduzido (acessibilidade iOS) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
