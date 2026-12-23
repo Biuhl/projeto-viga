@@ -36,7 +36,7 @@ interface EmpresaInfo {
   logoUrl?: string;
 }
 
-export function EmpresaBanner({ empresaId }: { empresaId?: string }) {
+export function EmpresaBanner({ empresaId, compacto = false }: { empresaId?: string; compacto?: boolean }) {
   const [empresa, setEmpresa] = useState<EmpresaInfo | null>(null);
   const [logoFalhou, setLogoFalhou] = useState(false);
 
@@ -66,8 +66,8 @@ export function EmpresaBanner({ empresaId }: { empresaId?: string }) {
     .join("");
 
   return (
-    <div className="flex w-full max-w-md items-center gap-5 self-start rounded-[1.75rem] border border-white/70 bg-white/80 p-4 pr-6 shadow-[0_16px_40px_rgba(24,24,27,0.14)] backdrop-blur md:w-auto md:self-center">
-      <span className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-3xl bg-white p-3 shadow-inner ring-1 ring-zinc-200 md:h-28 md:w-28">
+    <div className={`flex items-center border border-white/70 bg-white/80 shadow-[0_16px_40px_rgba(24,24,27,0.14)] backdrop-blur transition-all duration-300 ${compacto ? "w-auto gap-3 rounded-2xl p-2 pr-4" : "w-full max-w-md gap-5 self-start rounded-[1.75rem] p-4 pr-6 md:w-auto md:self-center"}`}>
+      <span className={`flex shrink-0 items-center justify-center overflow-hidden bg-white shadow-inner ring-1 ring-zinc-200 transition-all duration-300 ${compacto ? "h-11 w-11 rounded-xl p-1.5" : "h-24 w-24 rounded-3xl p-3 md:h-28 md:w-28"}`}>
         {logo && !logoFalhou ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -83,13 +83,13 @@ export function EmpresaBanner({ empresaId }: { empresaId?: string }) {
         )}
       </span>
       <span className="min-w-0">
-        <span className="block text-[11px] font-bold uppercase tracking-[0.24em] text-emerald-700">
+        <span className={`block text-[11px] font-bold uppercase tracking-[0.24em] text-emerald-700 ${compacto ? "hidden" : ""}`}>
           Empresa
         </span>
-        <span className="block truncate text-2xl font-black leading-tight tracking-tight text-zinc-950 md:text-3xl">
+        <span className={`block truncate font-black leading-tight tracking-tight text-zinc-950 transition-all duration-300 ${compacto ? "text-base md:text-lg" : "text-2xl md:text-3xl"}`}>
           {empresa.nome}
         </span>
-        {empresa.ramo && (
+        {empresa.ramo && !compacto && (
           <span className="block text-sm font-medium text-zinc-600">
             Indústria {empresa.ramo.toLowerCase()}
           </span>
