@@ -1,18 +1,24 @@
 "use client";
 
+import { useState } from "react";
 import styles from "./AguardandoAprovacao.module.css";
 
 /**
  * Telinha simpática exibida logo após a criação da conta,
- * enquanto o administrador ainda não confirmou o usuário.
+ * enquanto o usuário não confirma o e-mail.
  */
 export function AguardandoAprovacao({
   nome,
+  email,
+  onReenviarEmail,
   onVoltarInicio,
 }: {
   nome?: string | null;
+  email?: string | null;
+  onReenviarEmail?: () => Promise<void>;
   onVoltarInicio: () => void;
 }) {
+  const [reenviado, setReenviado] = useState(false);
   const primeiroNome = nome?.trim().split(" ")[0];
 
   return (
@@ -45,11 +51,14 @@ export function AguardandoAprovacao({
           Muito bem{primeiroNome ? `, ${primeiroNome}` : ""}! 🎉
         </h1>
         <p className="mt-3 text-[15px] leading-relaxed text-zinc-300">
-          Sua conta foi criada com sucesso. Agora é só{" "}
-          <strong className="text-white">
-            aguardar a confirmação de criação do usuário
-          </strong>{" "}
-          pelo administrador para liberar seu acesso ao painel.
+          Sua conta foi criada com sucesso. Enviamos um{" "}
+          <strong className="text-white">e-mail de confirmação</strong>
+          {email ? (
+            <>
+              {" "}para <strong className="text-white">{email}</strong>
+            </>
+          ) : null}
+          . É só clicar no link dele pra liberar seu acesso ao painel. 📩
         </p>
 
         {/* Passos do processo */}
@@ -70,7 +79,7 @@ export function AguardandoAprovacao({
               ⏳
             </span>
             <span className="text-sm text-zinc-200">
-              Aguardando a confirmação do administrador
+              Confirme seu e-mail pelo link que enviamos
               <span className={styles.dots} aria-hidden="true">
                 <span>.</span>
                 <span>.</span>
@@ -89,13 +98,26 @@ export function AguardandoAprovacao({
         </ol>
 
         <p className="mt-6 text-xs leading-relaxed text-zinc-500">
-          Assim que sua conta for confirmada, basta entrar novamente com seu
-          e-mail e senha. Sem pressa: seu cadastro já está guardadinho aqui. 💚
+          Confirmou? É só entrar novamente com seu e-mail e senha que o
+          painel abre liberado. Não achou o e-mail? Olha a caixa de spam
+          ou reenvia aqui embaixo. 💚
         </p>
+
+        {onReenviarEmail && (
+          <button
+            onClick={async () => {
+              await onReenviarEmail();
+              setReenviado(true);
+            }}
+            className="mt-8 w-full rounded-xl border border-emerald-500/60 px-4 py-3.5 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/10 active:scale-[0.98]"
+          >
+            {reenviado ? "E-mail reenviado ✓" : "Reenviar e-mail de confirmação"}
+          </button>
+        )}
 
         <button
           onClick={onVoltarInicio}
-          className="mt-8 w-full rounded-xl bg-emerald-500 px-4 py-3.5 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-400 active:scale-[0.98]"
+          className="mt-3 w-full rounded-xl bg-emerald-500 px-4 py-3.5 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-400 active:scale-[0.98]"
         >
           ← Voltar à tela inicial
         </button>

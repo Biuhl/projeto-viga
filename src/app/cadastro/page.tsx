@@ -13,6 +13,7 @@ import {
   createUserWithEmailAndPassword,
   updateProfile,
   deleteUser,
+  sendEmailVerification,
 } from "firebase/auth";
 import {
   collection,
@@ -90,7 +91,7 @@ export default function CadastroPage() {
       setor: "",
       linha: "",
       equipe: "",
-      ativo: false, // nasce aguardando aprovação do administrador
+      ativo: false, // nasce aguardando a confirmação do e-mail
       empresaSolicitadaId: empresaId,
       empresaSolicitadaNome:
         empresas.find((e) => e.id === empresaId)?.nome ?? "",
@@ -100,6 +101,12 @@ export default function CadastroPage() {
       ...perfil,
       criadoEm: serverTimestamp(),
       atualizadoEm: serverTimestamp(),
+    });
+
+    // E-mail de confirmação: clicou no link, a conta se ativa
+    // sozinha no próximo login (empresa e cargo automáticos).
+    await sendEmailVerification(credencialCriada.user, {
+      url: `${window.location.origin}${basePath}/login`,
     });
 
     window.location.href = `${basePath}/dashboard`;
@@ -123,7 +130,7 @@ export default function CadastroPage() {
           Criar conta no VIGA
         </h1>
         <p className="mt-1 text-sm text-zinc-400">
-          Cadastre seu acesso operacional. Sua conta passa por aprovação do administrador antes de liberar o painel.
+          Cadastre seu acesso operacional. Você recebe um e-mail de confirmação e, clicando no link, sua conta libera na hora.
         </p>
 
         <form onSubmit={handleCadastro} className="mt-6 flex flex-col gap-4">
@@ -177,8 +184,7 @@ export default function CadastroPage() {
               ))}
             </select>
             <p className="mt-1.5 text-xs text-zinc-500">
-              O administrador confere seu vínculo com a empresa antes de
-              liberar o acesso.
+              É a empresa que você entra ao confirmar seu e-mail.
             </p>
           </div>
 

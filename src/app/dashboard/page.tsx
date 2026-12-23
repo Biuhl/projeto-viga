@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { auth, db, type UserProfile } from "@/lib/firebase";
-import { onAuthStateChanged, signOut, type User } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
+import { onAuthStateChanged, sendEmailVerification, signOut, type User } from "firebase/auth";
+import { doc, getDoc, serverTimestamp, updateDoc } from "firebase/firestore";
 import { AguardandoAprovacao } from "@/components/AguardandoAprovacao";
 import { GerentePanel } from "@/components/GerentePanel";
 import { PerfilPanel } from "@/components/PerfilPanel";
@@ -87,7 +87,29 @@ export default function DashboardPage() {
       try {
         const snap = await getDoc(doc(db, "users", user.uid));
         if (snap.exists()) {
-          setPerfil(snap.data() as UserProfile);
+          let dados = snap.data() as UserProfile;
+
+          // Confirmou o e-mail? A conta se ativa sozinha e entra
+          // na empresa escolhida no cadastro (sem TI, sem gerente).
+          await user.reload();
+          if (
+            user.emailVerified &&
+            !dados.ativo &&
+            dados.empresaSolicitadaId
+          ) {
+            await updateDoc(doc(db, "users", user.uid), {
+              ativo: true,
+              empresaId: dados.empresaSolicitadaId,
+              atualizadoEm: serverTimestamp(),
+            });
+            dados = {
+              ...dados,
+              ativo: true,
+              empresaId: dados.empresaSolicitadaId,
+            };
+          }
+
+          setPerfil(dados);
         } else {
           setPerfil(null);
         }
@@ -129,6 +151,16 @@ export default function DashboardPage() {
     return (
       <AguardandoAprovacao
         nome={perfil?.nome || usuario?.displayName}
+        email={usuario?.email}
+        onReenviarEmail={
+          usuario
+            ? async () => {
+                await sendEmailVerification(usuario, {
+                  url: `${window.location.origin}${basePath}/login`,
+                });
+              }
+            : undefined
+        }
         onVoltarInicio={handleVoltarInicio}
       />
     );
@@ -270,7 +302,7 @@ export default function DashboardPage() {
                 </>
               ) : (
                 <span className="inline-flex items-center rounded-full border border-yellow-900/60 bg-yellow-950/40 px-3 py-0.5 text-[11px] font-semibold text-yellow-300">
-                  Perfil incompleto — contate o administrador
+                  Perfil incompleto
                 </span>
               )}
             </div>

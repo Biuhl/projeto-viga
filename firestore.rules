@@ -4,8 +4,9 @@ rules_version = '2';
 // Decisões (2026-12-16): multi-empresa com empresaId em tudo;
 // gerente faz parte da equipe que cria; operador não tem usuário
 // (aponta a parada sob responsabilidade do líder).
-// O TI valida contas pelo console (ativo + empresaId), que ignora
-// estas regras; pelo app, ninguém se aprova nem troca cargo/empresa.
+// Validação por e-mail (decisão de 2026-12-23): sem TI e sem
+// gerente aprovando. Quem confirma o e-mail ativa a própria conta
+// e entra na empresa escolhida no cadastro, com o cargo escolhido.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -54,19 +55,31 @@ service cloud.firestore {
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.cargo in ['lider', 'supervisor', 'gerente'];
 
-      // A pessoa edita só a própria foto e bio; aprovação, cargo
-      // e empresa continuam só pelo TI no console.
+      // A pessoa edita a própria foto e bio. E, com o e-mail
+      // confirmado, ativa a própria conta uma única vez,
+      // vinculando exatamente a empresa que declarou no cadastro.
       allow update: if logado()
         && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['foto', 'bio', 'atualizadoEm']);
+        && (
+          request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['foto', 'bio', 'atualizadoEm'])
+          || (
+            request.auth.token.email_verified == true
+            && resource.data.ativo == false
+            && request.resource.data.ativo == true
+            && request.resource.data.empresaId
+                 == resource.data.empresaSolicitadaId
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['ativo', 'empresaId', 'atualizadoEm'])
+          )
+        );
       allow delete: if false;
     }
 
     // Empresa: nome das empresas ativas é público para o dropdown
     // do cadastro; a pessoa declara a empresa (empresaSolicitada)
-    // e o TI confere antes de vincular (empresaId) e ativar.
-    // Criação/edição de empresa só pelo TI no console.
+    // e, ao confirmar o e-mail, ela vira o vínculo (empresaId).
+    // Criação/edição de empresa só pelo console.
     match /empresas/{empresaId} {
       allow read: if resource.data.ativo == true;
       allow create, update, delete: if false;
