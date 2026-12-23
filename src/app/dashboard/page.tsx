@@ -273,7 +273,7 @@ export default function DashboardPage() {
         <button
           onClick={() => setTela("estrutura")}
           aria-label="Abrir menu"
-          className="fixed right-6 z-10 flex h-[72px] w-[72px] [bottom:calc(1.5rem+env(safe-area-inset-bottom))]" items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-700 text-4xl shadow-[0_10px_30px_rgba(16,185,129,0.45)] ring-2 ring-emerald-300/60 transition active:scale-95 md:hidden"
+          className="fixed right-6 z-10 flex h-[72px] w-[72px] [bottom:calc(1.5rem+env(safe-area-inset-bottom))] items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-700 text-4xl shadow-[0_10px_30px_rgba(16,185,129,0.45)] ring-2 ring-emerald-300/60 transition active:scale-95 md:hidden"
         >
           🚀
         </button>
