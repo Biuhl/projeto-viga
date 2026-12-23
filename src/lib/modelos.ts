@@ -11,6 +11,8 @@
 export interface Empresa {
   nome: string;
   ativo: boolean;
+  ramo?: string; // ex.: "Farmacêutica", "Automotiva", "Alimentícia"
+  logoUrl?: string; // logo próprio; sem ele, usa o logo pelo domínio
 }
 
 export interface Setor {

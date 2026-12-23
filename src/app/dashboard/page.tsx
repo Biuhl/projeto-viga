@@ -9,6 +9,7 @@ import { GerentePanel } from "@/components/GerentePanel";
 import { PerfilPanel } from "@/components/PerfilPanel";
 import { SetoresPainel } from "@/components/SetoresPainel";
 import { PainelSetor } from "@/components/PainelSetor";
+import { EmpresaBanner } from "@/components/EmpresaBanner";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -312,6 +313,7 @@ export default function DashboardPage() {
             </p>
           </div>
 
+          <EmpresaBanner empresaId={perfil.empresaId} />
         </header>
 
         {/* ESTRUTURA DA OPERAÇÃO (gerente) */}
